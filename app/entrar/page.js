@@ -11,14 +11,23 @@ import {
 } from '../componentes/VisualOrquidea';
 
 function getSupabase() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
   if (!supabaseUrl || !supabaseAnonKey) {
     return null;
   }
 
   return createClient(supabaseUrl, supabaseAnonKey);
+}
+
+function comTimeout(promessa, ms = 15000) {
+  return Promise.race([
+    promessa,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Tempo esgotado ao comunicar com o Supabase.')), ms)
+    ),
+  ]);
 }
 
 export default function Entrar() {
@@ -40,27 +49,32 @@ export default function Entrar() {
     const supabase = getSupabase();
     if (!supabase) {
       setCarregando(false);
-      setMensagem('Configuração do Supabase indisponível no momento.');
+      setMensagem('Configuração do Supabase ausente na Vercel. Verifique as variáveis NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY.');
       return;
     }
 
+    const emailLimpo = email.trim();
+    const whatsappLimpo = whatsapp.replace(/\D/g, '');
+    const cpfLimpo = cpf.replace(/\D/g, '');
+
     try {
       if (modoCadastro) {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password: senha,
-          options: {
-            data: {
-              nome,
-              whatsapp,
-              cpf,
+        const { data, error } = await comTimeout(
+          supabase.auth.signUp({
+            email: emailLimpo,
+            password: senha,
+            options: {
+              data: {
+                nome: nome.trim(),
+                whatsapp: whatsappLimpo,
+                cpf: cpfLimpo,
+              },
             },
-          },
-        });
+          })
+        );
 
         if (error) {
           setMensagem(error.message || 'Não foi possível concluir o cadastro.');
-          setCarregando(false);
           return;
         }
 
@@ -70,25 +84,26 @@ export default function Entrar() {
           return;
         }
 
-        setMensagem('Cadastro realizado! Verifique seu e-mail para confirmar a conta.');
+        setMensagem('Cadastro realizado! Verifique seu e-mail (e a caixa de spam) para confirmar a conta e depois faça login.');
         setModoCadastro(false);
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password: senha,
-        });
+        const { error } = await comTimeout(
+          supabase.auth.signInWithPassword({
+            email: emailLimpo,
+            password: senha,
+          })
+        );
 
         if (error) {
           setMensagem(error.message || 'E-mail ou senha inválidos.');
-          setCarregando(false);
           return;
         }
 
         router.push('/painel');
         router.refresh();
       }
-    } catch {
-      setMensagem('Ocorreu um erro inesperado ao conectar com o servidor.');
+    } catch (err) {
+      setMensagem(err?.message || 'Ocorreu um erro inesperado ao conectar com o servidor.');
     } finally {
       setCarregando(false);
     }
