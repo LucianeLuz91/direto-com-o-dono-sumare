@@ -274,7 +274,7 @@ export default function Painel() {
       : 'Grátis Limitado (1 anúncio)';
 
   const cardStyle = {
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
     borderRadius: '20px',
     border: '1px solid rgba(147, 51, 234, 0.14)',
     padding: '24px',
@@ -317,6 +317,7 @@ export default function Painel() {
                 padding: '8px 12px',
                 borderRadius: '10px',
                 backgroundColor: '#ecfdf5',
+                whiteSpace: 'nowrap',
               }}
             >
               ← Vitrine
@@ -333,6 +334,7 @@ export default function Painel() {
                 fontSize: '13px',
                 fontWeight: '700',
                 cursor: 'pointer',
+                whiteSpace: 'nowrap',
               }}
             >
               Terminar sessão
