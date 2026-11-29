@@ -70,7 +70,7 @@ export default function Entrar() {
           return;
         }
 
-        setMensagem('Cadastro realizado! Verifique o teu e-mail para confirmar a conta.');
+        setMensagem('Cadastro realizado! Verifique seu e-mail para confirmar a conta.');
         setModoCadastro(false);
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -128,7 +128,7 @@ export default function Entrar() {
               textDecoration: 'none',
               color: '#065f46',
               fontWeight: '700',
-              fontSize: '14px',
+              fontSize: '13px',
               padding: '8px 14px',
               borderRadius: '10px',
               backgroundColor: '#ecfdf5',
@@ -155,7 +155,7 @@ export default function Entrar() {
           style={{
             width: '100%',
             maxWidth: '450px',
-            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+            backgroundColor: 'rgba(255, 255, 255, 0.96)',
             border: '1px solid rgba(147, 51, 234, 0.16)',
             borderRadius: '22px',
             padding: '28px',
@@ -182,8 +182,8 @@ export default function Entrar() {
             </h1>
             <p style={{ fontSize: '14px', color: '#475569', margin: 0, lineHeight: 1.5 }}>
               {modoCadastro
-                ? 'Cadastra-te para anunciar direto com o dono em Sumaré e escolher o teu plano.'
-                : 'Acede à tua conta para gerir os teus anúncios, verificação e planos.'}
+                ? 'Cadastre-se para anunciar direto com o dono em Sumaré e escolher seu plano.'
+                : 'Acesse sua conta para gerenciar seus anúncios, verificação e planos.'}
             </p>
           </div>
 
@@ -200,7 +200,7 @@ export default function Entrar() {
                     value={nome}
                     onChange={(e) => setNome(e.target.value)}
                     style={inputStyle}
-                    placeholder="O teu nome completo"
+                    placeholder="Seu nome completo"
                   />
                 </div>
 
@@ -295,7 +295,7 @@ export default function Entrar() {
                 boxShadow: '0 6px 16px rgba(5, 150, 105, 0.25)',
               }}
             >
-              {carregando ? 'A aguardar...' : modoCadastro ? 'Cadastrar' : 'Entrar'}
+              {carregando ? 'Aguarde...' : modoCadastro ? 'Cadastrar' : 'Entrar'}
             </button>
           </form>
 
