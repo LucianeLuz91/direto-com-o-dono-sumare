@@ -4,262 +4,619 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-const supabase = supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
+function getSupabase() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return null;
+  }
+
+  return createClient(supabaseUrl, supabaseAnonKey);
+}
+
+// Componente de Ilustração de Orquídea em traço artístico (rascunho colorido)
+function OrquideaSketch({ color = '#9333ea', accent = '#f59e0b', style = {}, size = 140 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 200 200"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      style={{
+        position: 'absolute',
+        pointerEvents: 'none',
+        opacity: 0.22,
+        ...style,
+      }}
+    >
+      {/* Pétala superior */}
+      <path
+        d="M100 92 C82 52, 86 20, 100 14 C114 20, 118 52, 100 92 Z"
+        stroke={color}
+        strokeWidth="2.2"
+        fill={color}
+        fillOpacity="0.08"
+      />
+      {/* Pétala lateral esquerda */}
+      <path
+        d="M94 98 C55 72, 22 76, 16 94 C24 112, 58 114, 94 98 Z"
+        stroke={color}
+        strokeWidth="2.2"
+        fill={color}
+        fillOpacity="0.1"
+      />
+      {/* Pétala lateral direita */}
+      <path
+        d="M106 98 C145 72, 178 76, 184 94 C176 112, 142 114, 106 98 Z"
+        stroke={color}
+        strokeWidth="2.2"
+        fill={color}
+        fillOpacity="0.1"
+      />
+      {/* Sépala inferior esquerda */}
+      <path
+        d="M95 106 C65 128, 45 158, 56 172 C72 168, 88 140, 95 106 Z"
+        stroke={color}
+        strokeWidth="2"
+        fill={color}
+        fillOpacity="0.06"
+      />
+      {/* Sépala inferior direita */}
+      <path
+        d="M105 106 C135 128, 155 158, 144 172 C128 168, 112 140, 105 106 Z"
+        stroke={color}
+        strokeWidth="2"
+        fill={color}
+        fillOpacity="0.06"
+      />
+      {/* Labelo central (coração da orquídea) */}
+      <path
+        d="M100 96 C86 108, 82 132, 100 144 C118 132, 114 108, 100 96 Z"
+        stroke={accent}
+        strokeWidth="2.4"
+        fill={accent}
+        fillOpacity="0.22"
+      />
+      {/* Traços de rascunho internos */}
+      <path
+        d="M100 32 L100 84 M40 94 L84 98 M160 94 L116 98 M100 106 L100 132"
+        stroke={color}
+        strokeWidth="1.2"
+        strokeDasharray="4 4"
+      />
+      <circle cx="100" cy="100" r="6" fill={accent} />
+    </svg>
+  );
+}
 
 export default function Home() {
   const [anuncios, setAnuncios] = useState([]);
-  const [perfisVerificados, setPerfisVerificados] = useState({});
-  const [usuario, setUsuario] = useState(null);
   const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState(null);
+  const [erroConfig, setErroConfig] = useState(false);
+  const [buscaBairro, setBuscaBairro] = useState('');
   const [filtroCategoria, setFiltroCategoria] = useState('Todos');
-  const [busca, setBusca] = useState('');
 
   useEffect(() => {
-    async function inicializar() {
-      if (!supabase) {
-        setErro('Variáveis de ambiente do Supabase não configuradas na Vercel.');
-        setCarregando(false);
-        return;
-      }
+    buscarAnuncios();
+  }, []);
 
-      const { data: sessao } = await supabase.auth.getUser();
-      if (sessao?.user) setUsuario(sessao.user);
-
-      const { data, error } = await supabase
-        .from('anuncio')
-        .select('*')
-        .order('destaque', { ascending: false })
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        setErro(error.message);
-      } else {
-        setAnuncios(data || []);
-        const { data: perfis } = await supabase.from('perfis').select('id, verificado');
-        if (perfis) {
-          const mapa = {};
-          perfis.forEach((p) => {
-            mapa[p.id] = p.verificado;
-          });
-          setPerfisVerificados(mapa);
-        }
-      }
+  async function buscarAnuncios() {
+    const supabase = getSupabase();
+    if (!supabase) {
+      setErroConfig(true);
       setCarregando(false);
+      return;
     }
 
-    inicializar();
-  }, []);
+    const { data, error } = await supabase
+      .from('anuncio')
+      .select('*')
+      .order('destaque', { ascending: false })
+      .order('created_at', { ascending: false });
+
+    if (!error && data) {
+      setAnuncios(data);
+    }
+    setCarregando(false);
+  }
 
   const anunciosFiltrados = anuncios.filter((item) => {
     const bateCategoria =
       filtroCategoria === 'Todos' ||
-      (item.categoria || '').toLowerCase() === filtroCategoria.toLowerCase();
-    const termo = busca.toLowerCase();
-    const bateBusca =
-      (item.titulo || '').toLowerCase().includes(termo) ||
-      (item.bairro || '').toLowerCase().includes(termo) ||
-      (item.descricao || item.desc || '').toLowerCase().includes(termo);
-    return bateCategoria && bateBusca;
+      (filtroCategoria === 'Imóveis' && item.categoria === 'Imóvel') ||
+      (filtroCategoria === 'Veículos' && item.categoria === 'Veículo');
+
+    const bateBairro =
+      !buscaBairro.trim() ||
+      (item.bairro && item.bairro.toLowerCase().includes(buscaBairro.toLowerCase())) ||
+      (item.titulo && item.titulo.toLowerCase().includes(buscaBairro.toLowerCase()));
+
+    return bateCategoria && bateBairro;
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-      {/* Barra Superior */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
-        <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="bg-emerald-600 text-white font-extrabold px-2.5 py-1 rounded-lg text-sm shadow-sm">
+    <div
+      style={{
+        minHeight: '100vh',
+        backgroundColor: '#faf8f6',
+        color: '#1e293b',
+        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        position: 'relative',
+        overflowX: 'hidden',
+      }}
+    >
+      {/* Fundo Artístico com Rascunhos de Orquídeas Multicoloridas (Cidade das Orquídeas) */}
+      <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0 }}>
+        <OrquideaSketch color="#9333ea" accent="#f59e0b" size={210} style={{ top: '-20px', left: '-30px', transform: 'rotate(-15deg)' }} />
+        <OrquideaSketch color="#db2777" accent="#fbbf24" size={180} style={{ top: '90px', right: '-25px', transform: 'rotate(22deg)' }} />
+        <OrquideaSketch color="#059669" accent="#f43f5e" size={160} style={{ top: '340px', left: '4%', transform: 'rotate(35deg)' }} />
+        <OrquideaSketch color="#d97706" accent="#9333ea" size={190} style={{ top: '480px', right: '3%', transform: 'rotate(-28deg)' }} />
+        <OrquideaSketch color="#7c3aed" accent="#ec4899" size={220} style={{ bottom: '80px', left: '-20px', transform: 'rotate(18deg)' }} />
+        <OrquideaSketch color="#e11d48" accent="#f59e0b" size={175} style={{ bottom: '20px', right: '6%', transform: 'rotate(-12deg)' }} />
+      </div>
+
+      {/* Cabeçalho Sofisticado */}
+      <header
+        style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 20,
+          backgroundColor: 'rgba(255, 255, 255, 0.88)',
+          backdropFilter: 'blur(12px)',
+          borderBottom: '1px solid rgba(147, 51, 234, 0.12)',
+          padding: '14px 20px',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: '1120px',
+            margin: '0 auto',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div
+              style={{
+                width: '42px',
+                height: '42px',
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, #065f46 0%, #059669 60%, #9333ea 100%)',
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: '800',
+                fontSize: '16px',
+                letterSpacing: '0.5px',
+                boxShadow: '0 4px 12px rgba(6, 95, 70, 0.25)',
+              }}
+            >
               DD
-            </span>
+            </div>
             <div>
-              <h1 className="font-extrabold text-base sm:text-lg leading-tight text-slate-900">
+              <div style={{ fontWeight: '800', fontSize: '18px', color: '#0f172a', lineHeight: 1.1 }}>
                 Direto com o Dono
-              </h1>
-              <p className="text-xs text-emerald-700 font-semibold">Sumaré / SP</p>
+              </div>
+              <div style={{ fontSize: '12px', color: '#7e22ce', fontWeight: '600' }}>
+                Sumaré • Cidade das Orquídeas
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Link
-              href={usuario ? '/painel' : '/entrar'}
-              className="text-slate-700 hover:text-emerald-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-full border border-slate-200 hover:border-emerald-300 transition"
+              href="/entrar"
+              style={{
+                textDecoration: 'none',
+                color: '#334155',
+                fontWeight: '600',
+                fontSize: '14px',
+                padding: '9px 14px',
+                borderRadius: '10px',
+              }}
             >
-              {usuario ? 'Meu Painel' : 'Entrar'}
+              Entrar
             </Link>
             <Link
-              href={usuario ? '/painel' : '/entrar'}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-full shadow-sm transition"
+              href="/entrar"
+              style={{
+                textDecoration: 'none',
+                background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+                color: '#ffffff',
+                fontWeight: '700',
+                fontSize: '14px',
+                padding: '10px 18px',
+                borderRadius: '12px',
+                boxShadow: '0 4px 14px rgba(5, 150, 105, 0.3)',
+              }}
             >
-              + Anunciar
+              + Anunciar Grátis
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Banner Principal e Filtros */}
-      <section className="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white py-12 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <span className="inline-block bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-semibold px-3 py-1 rounded-full mb-4">
-            Anunciantes verificados • Zero comissão em Sumaré
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
-            Imóveis e veículos direto com o proprietário
-          </h2>
-          <p className="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto mb-7">
-            Negocie diretamente com donos verificados em Sumaré/SP. Mais segurança para comprar, vender ou alugar sem intermediários.
+      {/* Conteúdo Principal */}
+      <main style={{ position: 'relative', zIndex: 10 }}>
+        {/* Seção Hero Elegante */}
+        <section
+          style={{
+            maxWidth: '1120px',
+            margin: '0 auto',
+            padding: '48px 20px 32px',
+            textAlign: 'center',
+          }}
+        >
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              backgroundColor: 'rgba(147, 51, 234, 0.08)',
+              border: '1px solid rgba(147, 51, 234, 0.22)',
+              color: '#6b21a8',
+              padding: '6px 16px',
+              borderRadius: '999px',
+              fontSize: '13px',
+              fontWeight: '700',
+              marginBottom: '18px',
+            }}
+          >
+            <span>🌸</span>
+            <span>Anunciantes verificados • Zero comissão em Sumaré</span>
+          </div>
+
+          <h1
+            style={{
+              fontSize: 'clamp(28px, 5vw, 46px)',
+              fontWeight: '900',
+              color: '#0f172a',
+              lineHeight: 1.15,
+              maxWidth: '780px',
+              margin: '0 auto 16px',
+              letterSpacing: '-0.02em',
+            }}
+          >
+            Imóveis e veículos{' '}
+            <span
+              style={{
+                background: 'linear-gradient(90deg, #059669, #7e22ce)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+              }}
+            >
+              direto com o proprietário
+            </span>
+          </h1>
+
+          <p
+            style={{
+              fontSize: '16px',
+              color: '#475569',
+              maxWidth: '620px',
+              margin: '0 auto 30px',
+              lineHeight: 1.6,
+            }}
+          >
+            Negocie diretamente com donos verificados em Sumaré/SP. Mais transparência, agilidade e segurança para comprar, vender ou alugar sem intermediários.
           </p>
 
-          <div className="bg-white p-2 rounded-2xl shadow-lg max-w-2xl mx-auto flex flex-col sm:flex-row gap-2">
+          {/* Barra de Pesquisa e Filtros Sofisticada */}
+          <div
+            style={{
+              maxWidth: '740px',
+              margin: '0 auto 28px',
+              backgroundColor: '#ffffff',
+              padding: '14px',
+              borderRadius: '20px',
+              boxShadow: '0 12px 32px rgba(15, 23, 42, 0.07)',
+              border: '1px solid rgba(226, 232, 240, 0.9)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+            }}
+          >
             <input
               type="text"
-              placeholder="Buscar por bairro (ex: Nova Veneza, Matão) ou modelo..."
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              className="flex-1 px-4 py-2.5 text-slate-800 text-sm rounded-xl focus:outline-none"
+              value={buscaBairro}
+              onChange={(e) => setBuscaBairro(e.target.value)}
+              placeholder="🔍 Buscar por bairro ou modelo (ex: Nova Veneza, Matão, Centro, Civic...)"
+              style={{
+                width: '100%',
+                padding: '13px 16px',
+                borderRadius: '12px',
+                border: '1px solid #cbd5e1',
+                fontSize: '15px',
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
             />
-            <div className="flex gap-1 bg-slate-100 p-1 rounded-xl justify-center">
-              {['Todos', 'Imóvel', 'Veículo'].map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setFiltroCategoria(cat)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
-                    filtroCategoria === cat
-                      ? 'bg-emerald-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {cat === 'Todos' ? 'Todos' : cat === 'Imóvel' ? 'Imóveis' : 'Veículos'}
-                </button>
-              ))}
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center' }}>
+              {['Todos', 'Imóveis', 'Veículos'].map((cat) => {
+                const ativo = filtroCategoria === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setFiltroCategoria(cat)}
+                    style={{
+                      padding: '9px 20px',
+                      borderRadius: '11px',
+                      border: ativo ? 'none' : '1px solid #e2e8f0',
+                      background: ativo
+                        ? 'linear-gradient(135deg, #065f46 0%, #059669 100%)'
+                        : '#f8fafc',
+                      color: ativo ? '#ffffff' : '#334155',
+                      fontWeight: '700',
+                      fontSize: '14px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {cat === 'Imóveis' ? '🏠 Imóveis' : cat === 'Veículos' ? '🚗 Veículos' : '✨ Todos'}
+                  </button>
+                );
+              })}
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Vantagens Rápidas */}
-      <section className="bg-white border-b border-slate-200/80 py-4 px-4">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-xs font-medium text-slate-600">
-          <div>🛡️ Proprietários com identidade verificada</div>
-          <div>💬 Negociação direta no WhatsApp sem comissão</div>
-          <div>📍 Exclusivo para Sumaré e região</div>
-        </div>
-      </section>
-
-      {/* Listagem de Anúncios */}
-      <main className="max-w-6xl mx-auto px-4 py-10 flex-1 w-full">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-xl font-bold text-slate-800">Destaques em Sumaré</h3>
-          <span className="text-xs text-slate-500 font-medium">
-            {anunciosFiltrados.length}{' '}
-            {anunciosFiltrados.length === 1 ? 'anúncio encontrado' : 'anúncios encontrados'}
-          </span>
-        </div>
-
-        {carregando ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="bg-white rounded-2xl h-80 animate-pulse border border-slate-200" />
-            ))}
+          {/* Selos de Confiança */}
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              gap: '16px',
+              fontSize: '13px',
+              color: '#475569',
+              fontWeight: '600',
+            }}
+          >
+            <span style={{ backgroundColor: 'rgba(255,255,255,0.8)', padding: '6px 14px', borderRadius: '999px', border: '1px solid #e2e8f0' }}>
+              🛡️ Proprietários com identidade verificada
+            </span>
+            <span style={{ backgroundColor: 'rgba(255,255,255,0.8)', padding: '6px 14px', borderRadius: '999px', border: '1px solid #e2e8f0' }}>
+              💬 Negociação direta no WhatsApp
+            </span>
+            <span style={{ backgroundColor: 'rgba(255,255,255,0.8)', padding: '6px 14px', borderRadius: '999px', border: '1px solid #e2e8f0' }}>
+              🌸 Exclusivo para Sumaré e região
+            </span>
           </div>
-        ) : erro ? (
-          <div className="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-6 text-center">
-            <p className="font-semibold">Não foi possível carregar os anúncios agora.</p>
-            <p className="text-xs mt-1 text-red-600">Detalhe técnico: {erro}</p>
-          </div>
-        ) : anunciosFiltrados.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500">
-            Nenhum anúncio encontrado com esse filtro.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {anunciosFiltrados.map((item) => {
-              const textoDesc = item.descricao || item.desc || 'Entre em contato para mais detalhes.';
-              const numeroZap = (item.whatsapp || '5519999999999').replace(/\D/g, '');
-              const msgZap = encodeURIComponent(
-                `Olá! Vi seu anúncio "${item.titulo}" no Direto com o Dono Sumaré e tenho interesse.`
-              );
-              const donoVerificado = item.user_id && perfisVerificados[item.user_id];
+        </section>
 
-              return (
+        {/* Vitrine de Destaques */}
+        <section style={{ maxWidth: '1120px', margin: '0 auto', padding: '16px 20px 64px' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: '22px',
+              borderBottom: '1px solid rgba(148, 163, 184, 0.25)',
+              paddingBottom: '12px',
+            }}
+          >
+            <h2 style={{ fontSize: '22px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
+              Destaques em Sumaré
+            </h2>
+            <span
+              style={{
+                fontSize: '13px',
+                fontWeight: '700',
+                color: '#059669',
+                backgroundColor: '#ecfdf5',
+                padding: '5px 12px',
+                borderRadius: '999px',
+              }}
+            >
+              {anunciosFiltrados.length}{' '}
+              {anunciosFiltrados.length === 1 ? 'anúncio encontrado' : 'anúncios encontrados'}
+            </span>
+          </div>
+
+          {carregando ? (
+            <div style={{ textAlign: 'center', padding: '48px', color: '#64748b', fontSize: '15px' }}>
+              A carregar oportunidades em Sumaré...
+            </div>
+          ) : erroConfig ? (
+            <div
+              style={{
+                backgroundColor: '#ffffff',
+                border: '1px solid #fecaca',
+                borderRadius: '18px',
+                padding: '28px',
+                textAlign: 'center',
+                maxWidth: '560px',
+                margin: '0 auto',
+                boxShadow: '0 8px 24px rgba(0,0,0,0.04)',
+              }}
+            >
+              <p style={{ fontWeight: '700', color: '#991b1b', marginBottom: '6px' }}>
+                Não foi possível carregar os anúncios agora.
+              </p>
+              <p style={{ fontSize: '13px', color: '#64748b' }}>
+                Verifique as variáveis <code>NEXT_PUBLIC_SUPABASE_URL</code> e{' '}
+                <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> na Vercel e faça um Redeploy.
+              </p>
+            </div>
+          ) : anunciosFiltrados.length === 0 ? (
+            <div
+              style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.92)',
+                border: '1px solid rgba(147, 51, 234, 0.16)',
+                borderRadius: '20px',
+                padding: '44px 24px',
+                textAlign: 'center',
+                maxWidth: '540px',
+                margin: '0 auto',
+                boxShadow: '0 10px 28px rgba(15, 23, 42, 0.05)',
+              }}
+            >
+              <div style={{ fontSize: '36px', marginBottom: '10px' }}>🌸</div>
+              <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', marginBottom: '8px' }}>
+                Seja um dos primeiros a anunciar em Sumaré!
+              </h3>
+              <p style={{ fontSize: '14px', color: '#475569', marginBottom: '20px' }}>
+                Nenhum anúncio corresponde à sua busca no momento. Publique gratuitamente o seu imóvel ou veículo.
+              </p>
+              <Link
+                href="/entrar"
+                style={{
+                  display: 'inline-block',
+                  textDecoration: 'none',
+                  background: 'linear-gradient(135deg, #7e22ce 0%, #9333ea 100%)',
+                  color: '#ffffff',
+                  fontWeight: '700',
+                  fontSize: '14px',
+                  padding: '12px 24px',
+                  borderRadius: '12px',
+                  boxShadow: '0 4px 14px rgba(147, 51, 234, 0.3)',
+                }}
+              >
+                Publicar Meu Primeiro Anúncio
+              </Link>
+            </div>
+          ) : (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+                gap: '22px',
+              }}
+            >
+              {anunciosFiltrados.map((item) => (
                 <article
                   key={item.id}
-                  className={`bg-white rounded-2xl border shadow-sm hover:shadow-md transition overflow-hidden flex flex-col ${
-                    item.destaque ? 'border-amber-400 ring-1 ring-amber-300' : 'border-slate-200/80'
-                  }`}
+                  style={{
+                    backgroundColor: '#ffffff',
+                    borderRadius: '20px',
+                    overflow: 'hidden',
+                    border: item.destaque
+                      ? '2px solid #f59e0b'
+                      : '1px solid rgba(226, 232, 240, 0.95)',
+                    boxShadow: '0 10px 25px rgba(15, 23, 42, 0.06)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
                 >
-                  <div className="relative h-48 bg-slate-200">
+                  <div style={{ position: 'relative', height: '200px', backgroundColor: '#e2e8f0' }}>
                     <img
                       src={
                         item.imagem_url ||
                         'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&q=80'
                       }
                       alt={item.titulo}
-                      className="w-full h-full object-cover"
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
-                    <span className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1 rounded-full">
-                      {item.categoria || 'Destaque'}
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: '12px',
+                        left: '12px',
+                        backgroundColor: 'rgba(15, 23, 42, 0.82)',
+                        color: '#ffffff',
+                        fontSize: '12px',
+                        fontWeight: '700',
+                        padding: '5px 11px',
+                        borderRadius: '999px',
+                      }}
+                    >
+                      {item.categoria}
                     </span>
                     {item.destaque && (
-                      <span className="absolute top-3 right-3 bg-amber-500 text-slate-950 text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow">
-                        ⭐ Destaque Pro
+                      <span
+                        style={{
+                          position: 'absolute',
+                          top: '12px',
+                          right: '12px',
+                          backgroundColor: '#f59e0b',
+                          color: '#0f172a',
+                          fontSize: '11px',
+                          fontWeight: '800',
+                          padding: '5px 10px',
+                          borderRadius: '999px',
+                        }}
+                      >
+                        ⭐ Destaque
                       </span>
                     )}
                   </div>
 
-                  <div className="p-5 flex-1 flex flex-col">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <p className="text-xs text-slate-500 font-medium">
-                        📍 {item.bairro || 'Sumaré/SP'}
-                      </p>
-                      {donoVerificado && (
-                        <span className="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold px-2 py-0.5 rounded-full">
-                          ✅ Dono Verificado
-                        </span>
-                      )}
+                  <div style={{ padding: '18px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                    <div style={{ fontSize: '12px', color: '#7e22ce', fontWeight: '700', marginBottom: '4px' }}>
+                      📍 {item.bairro || 'Sumaré/SP'}
                     </div>
-
-                    <h4 className="font-bold text-lg text-slate-900 leading-snug mb-2">
+                    <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0f172a', margin: '0 0 8px' }}>
                       {item.titulo}
-                    </h4>
-                    <p className="text-sm text-slate-600 line-clamp-2 mb-4 flex-1">
-                      {textoDesc}
+                    </h3>
+                    <div style={{ fontSize: '20px', fontWeight: '900', color: '#059669', marginBottom: '10px' }}>
+                      {item.preco}
+                    </div>
+                    <p
+                      style={{
+                        fontSize: '13px',
+                        color: '#475569',
+                        lineHeight: 1.5,
+                        marginBottom: '16px',
+                        flex: 1,
+                      }}
+                    >
+                      {item.descricao}
                     </p>
 
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <div>
-                        <span className="text-[11px] uppercase tracking-wider text-slate-400 block">
-                          Valor
-                        </span>
-                        <span className="text-lg font-extrabold text-emerald-700">
-                          {item.preco || 'A combinar'}
-                        </span>
-                      </div>
-
-                      <a
-                        href={`https://wa.me/${numeroZap}?text=${msgZap}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm"
-                      >
-                        Chamar no WhatsApp
-                      </a>
-                    </div>
+                    <a
+                      href={`https://wa.me/${item.whatsapp || '5519999999999'}?text=${encodeURIComponent(
+                        `Olá! Vi seu anúncio "${item.titulo}" no Direto com o Dono Sumaré e tenho interesse.`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: 'block',
+                        textAlign: 'center',
+                        textDecoration: 'none',
+                        background: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
+                        color: '#ffffff',
+                        fontWeight: '700',
+                        fontSize: '14px',
+                        padding: '11px 16px',
+                        borderRadius: '12px',
+                        boxShadow: '0 4px 12px rgba(22, 163, 74, 0.25)',
+                      }}
+                    >
+                      💬 Falar Direto com o Dono
+                    </a>
                   </div>
                 </article>
-              );
-            })}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </section>
       </main>
 
-      <footer className="bg-white border-t border-slate-200 py-6 px-4 text-center text-xs text-slate-500">
-        <p className="font-semibold text-slate-700">Direto com o Dono Sumaré</p>
-        <p className="mt-1">
-          Plataforma de classificados locais em Sumaré/SP. Negocie sempre diretamente com o proprietário.
-        </p>
+      {/* Rodapé Elegante */}
+      <footer
+        style={{
+          position: 'relative',
+          zIndex: 10,
+          backgroundColor: '#0f172a',
+          color: '#cbd5e1',
+          padding: '32px 20px',
+          textAlign: 'center',
+        }}
+      >
+        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+          <div style={{ fontWeight: '800', fontSize: '16px', color: '#ffffff', marginBottom: '6px' }}>
+            🌸 Direto com o Dono Sumaré
+          </div>
+          <p style={{ fontSize: '13px', color: '#94a3b8', margin: 0 }}>
+            Plataforma de classificados locais em Sumaré/SP — Cidade das Orquídeas. Negocie sempre diretamente com o proprietário.
+          </p>
+        </div>
       </footer>
     </div>
   );
