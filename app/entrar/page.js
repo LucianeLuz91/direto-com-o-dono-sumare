@@ -4,6 +4,11 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@supabase/supabase-js';
+import {
+  CabecalhoOrquidea,
+  FundoOrquideas,
+  RodapeOrquidea,
+} from '../componentes/VisualOrquidea';
 
 function getSupabase() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -65,7 +70,7 @@ export default function Entrar() {
           return;
         }
 
-        setMensagem('Cadastro realizado! Verifique seu e-mail para confirmar a conta.');
+        setMensagem('Cadastro realizado! Verifique o teu e-mail para confirmar a conta.');
         setModoCadastro(false);
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -89,123 +94,242 @@ export default function Entrar() {
     }
   }
 
+  const inputStyle = {
+    width: '100%',
+    padding: '11px 14px',
+    borderRadius: '12px',
+    border: '1px solid #cbd5e1',
+    fontSize: '14px',
+    boxSizing: 'border-box',
+    backgroundColor: '#ffffff',
+    color: '#0f172a',
+  };
+
   return (
-    <main className="min-h-screen flex flex-col justify-center items-center px-4 py-10 bg-gray-50">
-      <div className="w-full max-w-md bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-        <div className="mb-6">
-          <Link href="/" className="text-sm text-gray-600 hover:underline">
-            ← Voltar para Direto com o Dono
-          </Link>
-          <h1 className="text-2xl font-bold mt-2">
-            {modoCadastro ? 'Criar conta' : 'Entrar'}
-          </h1>
-          <p className="text-sm text-gray-600 mt-1">
-            {modoCadastro
-              ? 'Cadastre-se para anunciar direto com o dono em Sumaré.'
-              : 'Acesse sua conta para gerenciar seus anúncios.'}
-          </p>
-        </div>
+    <div
+      style={{
+        minHeight: '100vh',
+        backgroundColor: '#faf8f6',
+        color: '#1e293b',
+        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        position: 'relative',
+        overflowX: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      <FundoOrquideas />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {modoCadastro && (
-            <>
-              <div>
-                <label className="block text-sm font-medium mb-1">Nome completo</label>
-                <input
-                  type="text"
-                  required
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                  placeholder="Seu nome"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1">WhatsApp</label>
-                <input
-                  type="text"
-                  required
-                  value={whatsapp}
-                  onChange={(e) => setWhatsapp(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                  placeholder="(19) 99999-9999"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1">CPF</label>
-                <input
-                  type="text"
-                  required
-                  value={cpf}
-                  onChange={(e) => setCpf(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                  placeholder="000.000.000-00"
-                />
-              </div>
-            </>
-          )}
-
-          <div>
-            <label className="block text-sm font-medium mb-1">E-mail</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-              placeholder="seu@email.com"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Senha</label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-              placeholder="••••••••"
-            />
-          </div>
-
-          {mensagem && (
-            <div className="text-sm p-3 rounded-lg bg-gray-100 text-gray-800">
-              {mensagem}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={carregando}
-            className="w-full bg-black text-white rounded-lg py-2.5 text-sm font-medium disabled:opacity-60"
-          >
-            {carregando
-              ? 'Aguarde...'
-              : modoCadastro
-                ? 'Cadastrar'
-                : 'Entrar'}
-          </button>
-        </form>
-
-        <div className="mt-5 pt-4 border-t border-gray-100 text-center text-sm">
-          <button
-            type="button"
-            onClick={() => {
-              setModoCadastro(!modoCadastro);
-              setMensagem(null);
+      <CabecalhoOrquidea
+        direita={
+          <Link
+            href="/"
+            style={{
+              textDecoration: 'none',
+              color: '#065f46',
+              fontWeight: '700',
+              fontSize: '14px',
+              padding: '8px 14px',
+              borderRadius: '10px',
+              backgroundColor: '#ecfdf5',
+              whiteSpace: 'nowrap',
             }}
-            className="text-gray-700 hover:underline font-medium"
           >
-            {modoCadastro
-              ? 'Já tem conta? Fazer login'
-              : 'Ainda não tem conta? Cadastre-se'}
-          </button>
+            ← Voltar à Vitrine
+          </Link>
+        }
+      />
+
+      <main
+        style={{
+          position: 'relative',
+          zIndex: 10,
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '36px 20px',
+        }}
+      >
+        <div
+          style={{
+            width: '100%',
+            maxWidth: '450px',
+            backgroundColor: 'rgba(255, 255, 255, 0.95)',
+            border: '1px solid rgba(147, 51, 234, 0.16)',
+            borderRadius: '22px',
+            padding: '28px',
+            boxShadow: '0 16px 36px rgba(15, 23, 42, 0.08)',
+          }}
+        >
+          <div style={{ marginBottom: '20px' }}>
+            <span
+              style={{
+                display: 'inline-block',
+                fontSize: '12px',
+                fontWeight: '700',
+                color: '#7e22ce',
+                backgroundColor: '#f3e8ff',
+                padding: '4px 12px',
+                borderRadius: '999px',
+                marginBottom: '10px',
+              }}
+            >
+              🌸 Sumaré • Direto com o Dono
+            </span>
+            <h1 style={{ fontSize: '26px', fontWeight: '900', color: '#0f172a', margin: '0 0 6px' }}>
+              {modoCadastro ? 'Criar conta gratuita' : 'Entrar no painel'}
+            </h1>
+            <p style={{ fontSize: '14px', color: '#475569', margin: 0, lineHeight: 1.5 }}>
+              {modoCadastro
+                ? 'Cadastra-te para anunciar direto com o dono em Sumaré e escolher o teu plano.'
+                : 'Acede à tua conta para gerir os teus anúncios, verificação e planos.'}
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            {modoCadastro && (
+              <>
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '5px' }}>
+                    Nome completo
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                    style={inputStyle}
+                    placeholder="O teu nome completo"
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '5px' }}>
+                    WhatsApp
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={whatsapp}
+                    onChange={(e) => setWhatsapp(e.target.value)}
+                    style={inputStyle}
+                    placeholder="(19) 99999-9999"
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '5px' }}>
+                    CPF
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={cpf}
+                    onChange={(e) => setCpf(e.target.value)}
+                    style={inputStyle}
+                    placeholder="000.000.000-00"
+                  />
+                </div>
+              </>
+            )}
+
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '5px' }}>
+                E-mail
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                style={inputStyle}
+                placeholder="seu@email.com"
+              />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '5px' }}>
+                Senha
+              </label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                style={inputStyle}
+                placeholder="••••••••"
+              />
+            </div>
+
+            {mensagem && (
+              <div
+                style={{
+                  fontSize: '13px',
+                  padding: '12px 14px',
+                  borderRadius: '12px',
+                  backgroundColor: '#f3e8ff',
+                  color: '#4c1d95',
+                  fontWeight: '600',
+                }}
+              >
+                {mensagem}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={carregando}
+              style={{
+                width: '100%',
+                background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '12px 16px',
+                fontSize: '15px',
+                fontWeight: '800',
+                cursor: 'pointer',
+                opacity: carregando ? 0.65 : 1,
+                boxShadow: '0 6px 16px rgba(5, 150, 105, 0.25)',
+              }}
+            >
+              {carregando ? 'A aguardar...' : modoCadastro ? 'Cadastrar' : 'Entrar'}
+            </button>
+          </form>
+
+          <div
+            style={{
+              marginTop: '20px',
+              paddingTop: '16px',
+              borderTop: '1px solid #e2e8f0',
+              textAlign: 'center',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setModoCadastro(!modoCadastro);
+                setMensagem(null);
+              }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#7e22ce',
+                fontWeight: '700',
+                fontSize: '13px',
+                cursor: 'pointer',
+                textDecoration: 'underline',
+              }}
+            >
+              {modoCadastro ? 'Já tem conta? Fazer login' : 'Ainda não tem conta? Cadastre-se'}
+            </button>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+
+      <RodapeOrquidea />
+    </div>
   );
 }
