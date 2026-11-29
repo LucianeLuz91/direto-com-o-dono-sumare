@@ -1,43 +1,72 @@
-const [processandoPlano, setProcessandoPlano] = useState(false);
+import { NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
 
-async function lidarComPlano(plano) {
-  const planoId = typeof plano === 'string' ? plano : plano?.id;
-
-  if (!planoId || planoId === 'gratis') {
-    const el = document.getElementById('novo-anuncio');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-    return;
-  }
-
-  if (!usuario?.id) {
-    alert('Faça login novamente para escolher um plano.');
-    router.push('/entrar');
-    return;
-  }
-
+export async function POST(req) {
   try {
-    setProcessandoPlano(true);
+    const body = await req.json().catch(() => ({}));
+    const paymentId =
+      body?.data?.id ||
+      req.nextUrl.searchParams.get('data.id') ||
+      req.nextUrl.searchParams.get('id');
 
-    const res = await fetch('/api/mercadopago/checkout', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        planoId,
-        userId: usuario.id,
-        userEmail: usuario.email,
-      }),
+    if (!paymentId) {
+      return NextResponse.json({ received: true });
+    }
+
+    const mpToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    if (!mpToken || !supabaseUrl || !serviceRoleKey) {
+      return NextResponse.json(
+        { error: 'Variáveis do servidor ausentes para atualizar perfil.' },
+        { status: 500 }
+      );
+    }
+
+    const mpRes = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
+      headers: { Authorization: `Bearer ${mpToken}` },
     });
 
-    const data = await res.json();
-
-    if (res.ok && data.checkoutUrl) {
-      window.location.href = data.checkoutUrl;
-    } else {
-      alert(data.error || 'Não foi possível abrir o pagamento do Mercado Pago.');
+    if (!mpRes.ok) {
+      return NextResponse.json(
+        { error: 'Falha ao consultar pagamento no Mercado Pago.' },
+        { status: 500 }
+      );
     }
+
+    const payment = await mpRes.json();
+
+    if (payment.status === 'approved' && payment.external_reference) {
+      let refData = null;
+      try {
+        refData = JSON.parse(payment.external_reference);
+      } catch {
+        return NextResponse.json({ received: true, warning: 'external_reference inválido' });
+      }
+
+      const { userId, planoKey } = refData || {};
+      if (userId && planoKey) {
+        const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
+        const { error: dbError } = await supabaseAdmin
+          .from('perfis')
+          .update({ plano: planoKey })
+          .eq('id', userId);
+
+        if (dbError) {
+          return NextResponse.json(
+            { error: 'Erro ao atualizar plano na tabela perfis.', detalhes: dbError.message },
+            { status: 500 }
+          );
+        }
+      }
+    }
+
+    return NextResponse.json({ ok: true });
   } catch {
-    alert('Erro de rede ao iniciar o checkout.');
-  } finally {
-    setProcessandoPlano(false);
+    return NextResponse.json(
+      { error: 'Erro ao processar notificação do Mercado Pago.' },
+      { status: 500 }
+    );
   }
 }
