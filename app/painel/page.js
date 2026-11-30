@@ -8,6 +8,19 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 );
 
+const CIDADES_DISPONIVEIS = [
+  'Sumaré',
+  'São Paulo (Capital)',
+  'Campinas',
+  'Hortolândia',
+  'Valinhos',
+  'Vinhedo',
+  'Paulínia',
+  'Nova Odessa',
+  'Americana',
+  'Outras cidades da região',
+];
+
 export default function PainelPage() {
   const [userId, setUserId] = useState(null);
   const [userEmail, setUserEmail] = useState('');
@@ -22,6 +35,7 @@ export default function PainelPage() {
   // Estados do formulário de novo anúncio
   const [titulo, setTitulo] = useState('');
   const [categoria, setCategoria] = useState('Imóveis');
+  const [cidade, setCidade] = useState('Sumaré');
   const [bairro, setBairro] = useState('');
   const [preco, setPreco] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
@@ -112,6 +126,7 @@ export default function PainelPage() {
           user_id: userId,
           titulo,
           categoria,
+          cidade,
           bairro,
           preco: Number(preco) || 0,
           whatsapp,
@@ -128,12 +143,13 @@ export default function PainelPage() {
       }
 
       setTitulo('');
+      setCidade('Sumaré');
       setBairro('');
       setPreco('');
       setWhatsapp('');
       setImagemUrl('');
       setDescricao('');
-      setMsgAnuncio('Anúncio publicado com sucesso na vitrine de Sumaré!');
+      setMsgAnuncio('Anúncio publicado com sucesso na vitrine!');
       await carregarDados();
     } finally {
       setSalvandoAnuncio(false);
@@ -261,7 +277,7 @@ export default function PainelPage() {
       {/* 1. Resumo do Plano e Transparência */}
       <div className="rounded-lg border p-5 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">Painel do Anunciante — Sumaré</h1>
+          <h1 className="text-xl font-bold">Painel do Anunciante — Direto com o Dono</h1>
           <span className="rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white uppercase">
             Plano {perfil.plano}
           </span>
@@ -309,13 +325,28 @@ export default function PainelPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium">Bairro em Sumaré</label>
+            <label className="block text-sm font-medium">Cidade</label>
+            <select
+              value={cidade}
+              onChange={(e) => setCidade(e.target.value)}
+              className="mt-1 w-full rounded border px-3 py-2 text-black bg-white"
+            >
+              {CIDADES_DISPONIVEIS.map((nomeCidade) => (
+                <option key={nomeCidade} value={nomeCidade}>
+                  {nomeCidade}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium">Bairro ou região</label>
             <input
               required
               type="text"
               value={bairro}
               onChange={(e) => setBairro(e.target.value)}
-              placeholder="Ex.: Nova Veneza, Centro, Matão..."
+              placeholder="Ex.: Nova Veneza, Centro, Cambuí, Jardins..."
               className="mt-1 w-full rounded border px-3 py-2 text-black"
             />
           </div>
@@ -345,7 +376,7 @@ export default function PainelPage() {
             />
           </div>
 
-          <div>
+          <div className="md:col-span-2">
             <label className="block text-sm font-medium">Link da foto principal</label>
             <input
               type="url"
@@ -413,7 +444,7 @@ export default function PainelPage() {
                     </span>
                   </div>
                   <p className="text-xs opacity-75 mt-1">
-                    {item.categoria} · {item.bairro} · R$ {Number(item.preco || 0).toLocaleString('pt-BR')}
+                    {item.categoria} · {item.bairro ? `${item.bairro}, ` : ''}{item.cidade || 'Sumaré'} · R$ {Number(item.preco || 0).toLocaleString('pt-BR')}
                   </p>
                 </div>
 
