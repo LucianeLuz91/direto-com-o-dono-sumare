@@ -9,6 +9,8 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 );
 
+const BUCKET_VERIFICACAO = 'verificacoes';
+
 const CIDADES_DISPONIVEIS = [
   'Sumaré',
   'São Paulo (Capital)',
@@ -140,12 +142,16 @@ export default function PainelPage() {
   const [anuncios, setAnuncios] = useState([]);
   const [carregando, setCarregando] = useState(true);
 
-  // Identificação e verificação
+  // Identificação e verificação (arquivo ou foto pela câmera)
   const [nomePerfil, setNomePerfil] = useState('');
   const [whatsappPerfil, setWhatsappPerfil] = useState('');
   const [cpfIdentidade, setCpfIdentidade] = useState('');
-  const [documentoUrl, setDocumentoUrl] = useState('');
-  const [selfieUrl, setSelfieUrl] = useState('');
+  const [arquivoDocumento, setArquivoDocumento] = useState(null);
+  const [previewDocumento, setPreviewDocumento] = useState('');
+  const [documentoUrlAtual, setDocumentoUrlAtual] = useState('');
+  const [arquivoSelfie, setArquivoSelfie] = useState(null);
+  const [previewSelfie, setPreviewSelfie] = useState('');
+  const [selfieUrlAtual, setSelfieUrlAtual] = useState('');
   const [salvandoIdentidade, setSalvandoIdentidade] = useState(false);
   const [msgIdentidade, setMsgIdentidade] = useState('');
 
@@ -241,8 +247,10 @@ export default function PainelPage() {
       setWhatsappPerfil(perfilNormalizado.whatsapp);
       setCpfIdentidade(cpfSalvo);
       setCpfPagamento((atual) => atual || cpfSalvo);
-      setDocumentoUrl(perfilNormalizado.documento_url);
-      setSelfieUrl(perfilNormalizado.selfie_url);
+      setDocumentoUrlAtual(perfilNormalizado.documento_url);
+      setPreviewDocumento(perfilNormalizado.documento_url);
+      setSelfieUrlAtual(perfilNormalizado.selfie_url);
+      setPreviewSelfie(perfilNormalizado.selfie_url);
 
       if (!whatsapp && perfilNormalizado.whatsapp) {
         setWhatsapp(perfilNormalizado.whatsapp);
@@ -264,6 +272,43 @@ export default function PainelPage() {
     carregarDados();
   }, []);
 
+  function selecionarArquivoFoto(e, tipo) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const urlTemporaria = URL.createObjectURL(file);
+    if (tipo === 'documento') {
+      setArquivoDocumento(file);
+      setPreviewDocumento(urlTemporaria);
+    } else {
+      setArquivoSelfie(file);
+      setPreviewSelfie(urlTemporaria);
+    }
+  }
+
+  async function enviarArquivoParaStorage(file, prefixo) {
+    const extensao = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    const caminho = `${userId}/${prefixo}-${Date.now()}.${extensao}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from(BUCKET_VERIFICACAO)
+      .upload(caminho, file, {
+        cacheControl: '3600',
+        upsert: true,
+        contentType: file.type || 'image/jpeg',
+      });
+
+    if (uploadError) {
+      throw new Error(uploadError.message);
+    }
+
+    const { data } = supabase.storage
+      .from(BUCKET_VERIFICACAO)
+      .getPublicUrl(caminho);
+
+    return data?.publicUrl || '';
+  }
+
   async function encerrarSessao() {
     await supabase.auth.signOut();
     window.location.href = '/entrar';
@@ -274,8 +319,6 @@ export default function PainelPage() {
     if (!userId) return;
 
     setMsgIdentidade('');
-    const docLimpo = documentoUrl.trim();
-    const selfieLimpa = selfieUrl.trim();
     const cpfLimpo = cpfIdentidade.replace(/\D/g, '');
 
     if (!nomePerfil.trim()) {
@@ -288,15 +331,29 @@ export default function PainelPage() {
       return;
     }
 
-    if (!docLimpo && !selfieLimpa) {
+    const temDocumento = Boolean(arquivoDocumento || documentoUrlAtual);
+    const temSelfie = Boolean(arquivoSelfie || selfieUrlAtual);
+
+    if (!temDocumento && !temSelfie) {
       setMsgIdentidade(
-        'Informe o link do documento ou da selfie para enviar à verificação.'
+        'Adicione ou tire a foto do documento ou da selfie para enviar à verificação.'
       );
       return;
     }
 
     setSalvandoIdentidade(true);
     try {
+      let urlDocFinal = documentoUrlAtual;
+      let urlSelfieFinal = selfieUrlAtual;
+
+      if (arquivoDocumento) {
+        urlDocFinal = await enviarArquivoParaStorage(arquivoDocumento, 'documento');
+      }
+
+      if (arquivoSelfie) {
+        urlSelfieFinal = await enviarArquivoParaStorage(arquivoSelfie, 'selfie');
+      }
+
       const proximoStatus =
         perfil.status_verificacao === 'verificado' ? 'verificado' : 'em_analise';
 
@@ -304,8 +361,8 @@ export default function PainelPage() {
         id: userId,
         nome: nomePerfil.trim(),
         whatsapp: whatsappPerfil.trim(),
-        documento_url: docLimpo,
-        selfie_url: selfieLimpa,
+        documento_url: urlDocFinal,
+        selfie_url: urlSelfieFinal,
         status_verificacao: proximoStatus,
       };
 
@@ -326,8 +383,14 @@ export default function PainelPage() {
         setCpfPagamento(formatarCpf(cpfLimpo));
       }
 
-      setMsgIdentidade('Identificação e documento salvos com sucesso!');
+      setArquivoDocumento(null);
+      setArquivoSelfie(null);
+      setMsgIdentidade('Identificação e fotos enviadas com sucesso!');
       await carregarDados();
+    } catch (err) {
+      setMsgIdentidade(
+        'Erro ao enviar foto: ' + (err?.message || 'verifique o bucket no Supabase')
+      );
     } finally {
       setSalvandoIdentidade(false);
     }
@@ -636,8 +699,10 @@ export default function PainelPage() {
           </div>
 
           <p style={{ margin: 0, fontSize: '14px', color: '#4b5563', lineHeight: 1.55 }}>
-            Preencha sua identificação, CPF e links de documento/selfie para ganhar o selo{' '}
-            <strong style={{ fontWeight: 600, color: '#111827' }}>Dono Verificado</strong> e transmitir mais confiança no WhatsApp.
+            Preencha sua identificação, CPF e envie ou tire a foto do seu{' '}
+            <strong style={{ fontWeight: 600, color: '#111827' }}>documento (RG/CNH)</strong> e da sua{' '}
+            <strong style={{ fontWeight: 600, color: '#111827' }}>selfie</strong> para ganhar o selo{' '}
+            <strong style={{ fontWeight: 600, color: '#111827' }}>Dono Verificado</strong>.
           </p>
 
           <div>
@@ -678,26 +743,158 @@ export default function PainelPage() {
             />
           </div>
 
-          <div>
-            <label style={ESTILO_LABEL}>Link do documento (RG / CNH)</label>
-            <input
-              type="url"
-              value={documentoUrl}
-              onChange={(e) => setDocumentoUrl(e.target.value)}
-              placeholder="https://..."
-              style={ESTILO_INPUT}
-            />
+          {/* Foto do documento: adicionar arquivo ou tirar foto */}
+          <div
+            style={{
+              borderRadius: '18px',
+              border: '1px dashed #cbd5e1',
+              backgroundColor: '#f8fafc',
+              padding: '14px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}
+          >
+            <label style={{ ...ESTILO_LABEL, marginBottom: 0 }}>
+              Foto do documento (RG / CNH)
+            </label>
+            <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
+              Escolha um arquivo da galeria ou tire a foto na hora.
+            </p>
+
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <label
+                style={{
+                  ...estiloBotao({ bg: '#ffffff', color: '#111827', border: '1px solid #d1d5db', full: false }),
+                  padding: '9px 12px',
+                  fontSize: '12px',
+                  flex: 1,
+                }}
+              >
+                📁 Adicionar arquivo
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => selecionarArquivoFoto(e, 'documento')}
+                  style={{ display: 'none' }}
+                />
+              </label>
+
+              <label
+                style={{
+                  ...estiloBotao({ bg: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', full: false }),
+                  padding: '9px 12px',
+                  fontSize: '12px',
+                  flex: 1,
+                }}
+              >
+                📷 Tirar foto
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={(e) => selecionarArquivoFoto(e, 'documento')}
+                  style={{ display: 'none' }}
+                />
+              </label>
+            </div>
+
+            {arquivoDocumento && (
+              <p style={{ margin: 0, fontSize: '12px', fontWeight: 600, color: '#059669' }}>
+                Selecionado: {arquivoDocumento.name}
+              </p>
+            )}
+
+            {previewDocumento && (
+              <img
+                src={previewDocumento}
+                alt="Prévia do documento"
+                style={{
+                  width: '100%',
+                  maxHeight: '180px',
+                  objectFit: 'cover',
+                  borderRadius: '12px',
+                  border: '1px solid #e2e8f0',
+                }}
+              />
+            )}
           </div>
 
-          <div>
-            <label style={ESTILO_LABEL}>Link da selfie com documento</label>
-            <input
-              type="url"
-              value={selfieUrl}
-              onChange={(e) => setSelfieUrl(e.target.value)}
-              placeholder="https://..."
-              style={ESTILO_INPUT}
-            />
+          {/* Selfie com documento: adicionar arquivo ou tirar selfie */}
+          <div
+            style={{
+              borderRadius: '18px',
+              border: '1px dashed #cbd5e1',
+              backgroundColor: '#f8fafc',
+              padding: '14px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}
+          >
+            <label style={{ ...ESTILO_LABEL, marginBottom: 0 }}>
+              Selfie com documento
+            </label>
+            <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
+              Envie uma foto da galeria ou abra a câmera frontal para tirar sua selfie.
+            </p>
+
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <label
+                style={{
+                  ...estiloBotao({ bg: '#ffffff', color: '#111827', border: '1px solid #d1d5db', full: false }),
+                  padding: '9px 12px',
+                  fontSize: '12px',
+                  flex: 1,
+                }}
+              >
+                📁 Adicionar arquivo
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => selecionarArquivoFoto(e, 'selfie')}
+                  style={{ display: 'none' }}
+                />
+              </label>
+
+              <label
+                style={{
+                  ...estiloBotao({ bg: '#f3e8ff', color: '#7e22ce', border: '1px solid #e9d5ff', full: false }),
+                  padding: '9px 12px',
+                  fontSize: '12px',
+                  flex: 1,
+                }}
+              >
+                🤳 Tirar selfie
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="user"
+                  onChange={(e) => selecionarArquivoFoto(e, 'selfie')}
+                  style={{ display: 'none' }}
+                />
+              </label>
+            </div>
+
+            {arquivoSelfie && (
+              <p style={{ margin: 0, fontSize: '12px', fontWeight: 600, color: '#7e22ce' }}>
+                Selecionado: {arquivoSelfie.name}
+              </p>
+            )}
+
+            {previewSelfie && (
+              <img
+                src={previewSelfie}
+                alt="Prévia da selfie"
+                style={{
+                  width: '100%',
+                  maxHeight: '180px',
+                  objectFit: 'cover',
+                  borderRadius: '12px',
+                  border: '1px solid #e2e8f0',
+                }}
+              />
+            )}
           </div>
 
           <button
@@ -705,7 +902,7 @@ export default function PainelPage() {
             disabled={salvandoIdentidade}
             style={estiloBotao({ bg: '#141720' })}
           >
-            {salvandoIdentidade ? 'Salvando identificação...' : 'Salvar Identificação e Documento'}
+            {salvandoIdentidade ? 'Enviando fotos...' : 'Enviar Identificação e Fotos'}
           </button>
 
           {msgIdentidade && (
