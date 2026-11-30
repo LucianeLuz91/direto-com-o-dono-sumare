@@ -137,6 +137,7 @@ export default function Home() {
   const [erroConfig, setErroConfig] = useState(false);
   const [buscaBairro, setBuscaBairro] = useState('');
   const [filtroCategoria, setFiltroCategoria] = useState('Todos');
+  const [filtroCidade, setFiltroCidade] = useState('Todas');
 
   useEffect(() => {
     buscarAnuncios();
@@ -178,16 +179,23 @@ export default function Home() {
     const cat = String(item.categoria || '').toLowerCase();
     const bateCategoria =
       filtroCategoria === 'Todos' ||
-      (filtroCategoria === 'Imóveis' && (cat === 'imóvel' || cat === 'imovel' || cat === 'imóveis' || cat === 'imoveis')) ||
-      (filtroCategoria === 'Veículos' && (cat === 'veículo' || cat === 'veiculo' || cat === 'veículos' || cat === 'veiculos'));
+      (filtroCategoria === 'Imóveis' &&
+        (cat === 'imóvel' || cat === 'imovel' || cat === 'imóveis' || cat === 'imoveis')) ||
+      (filtroCategoria === 'Veículos' &&
+        (cat === 'veículo' || cat === 'veiculo' || cat === 'veículos' || cat === 'veiculos'));
+
+    const cidadeItem = String(item.cidade || 'Sumaré').toLowerCase();
+    const bateCidade =
+      filtroCidade === 'Todas' || cidadeItem === filtroCidade.toLowerCase();
 
     const termo = buscaBairro.trim().toLowerCase();
-    const bateBairro =
+    const bateBusca =
       !termo ||
       (item.bairro && item.bairro.toLowerCase().includes(termo)) ||
+      (item.cidade && item.cidade.toLowerCase().includes(termo)) ||
       (item.titulo && item.titulo.toLowerCase().includes(termo));
 
-    return bateCategoria && bateBairro;
+    return bateCategoria && bateCidade && bateBusca;
   });
 
   return (
@@ -257,7 +265,7 @@ export default function Home() {
                 Direto com o Dono
               </div>
               <div style={{ fontSize: '12px', color: '#7e22ce', fontWeight: '600' }}>
-                Sumaré • Cidade das Orquídeas
+                Sumaré, Região e São Paulo
               </div>
             </div>
           </div>
@@ -322,7 +330,7 @@ export default function Home() {
             }}
           >
             <span>🌸</span>
-            <span>Anunciantes verificados • Zero comissão em Sumaré</span>
+            <span>Anunciantes verificados • Zero comissão</span>
           </div>
 
           <h1
@@ -352,18 +360,18 @@ export default function Home() {
             style={{
               fontSize: '16px',
               color: '#475569',
-              maxWidth: '620px',
+              maxWidth: '640px',
               margin: '0 auto 30px',
               lineHeight: 1.6,
             }}
           >
-            Negocie diretamente com donos verificados em Sumaré/SP. Mais transparência, agilidade e segurança para comprar, vender ou alugar sem intermediários.
+            Negocie diretamente com donos verificados em Sumaré, Campinas, Hortolândia, Valinhos, Vinhedo, região e São Paulo capital. Mais transparência, agilidade e segurança sem intermediários.
           </p>
 
           {/* Barra de Pesquisa e Filtros Sofisticada */}
           <div
             style={{
-              maxWidth: '740px',
+              maxWidth: '780px',
               margin: '0 auto 28px',
               backgroundColor: '#ffffff',
               padding: '14px',
@@ -379,7 +387,7 @@ export default function Home() {
               type="text"
               value={buscaBairro}
               onChange={(e) => setBuscaBairro(e.target.value)}
-              placeholder="🔍 Buscar por bairro ou modelo (ex: Nova Veneza, Matão, Centro, Civic...)"
+              placeholder="🔍 Buscar por bairro, cidade ou modelo (ex: Nova Veneza, Campinas, São Paulo, Civic...)"
               style={{
                 width: '100%',
                 padding: '13px 16px',
@@ -391,7 +399,15 @@ export default function Home() {
               }}
             />
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center' }}>
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '8px',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
               {['Todos', 'Imóveis', 'Veículos'].map((cat) => {
                 const ativo = filtroCategoria === cat;
                 return (
@@ -416,6 +432,33 @@ export default function Home() {
                   </button>
                 );
               })}
+
+              <select
+                value={filtroCidade}
+                onChange={(e) => setFiltroCidade(e.target.value)}
+                style={{
+                  padding: '9px 14px',
+                  borderRadius: '11px',
+                  border: '1px solid #cbd5e1',
+                  backgroundColor: '#ffffff',
+                  color: '#0f172a',
+                  fontWeight: '700',
+                  fontSize: '14px',
+                  cursor: 'pointer',
+                }}
+              >
+                <option value="Todas">📍 Todas as cidades</option>
+                <option value="Sumaré">Sumaré</option>
+                <option value="São Paulo (Capital)">São Paulo (Capital)</option>
+                <option value="Campinas">Campinas</option>
+                <option value="Hortolândia">Hortolândia</option>
+                <option value="Valinhos">Valinhos</option>
+                <option value="Vinhedo">Vinhedo</option>
+                <option value="Paulínia">Paulínia</option>
+                <option value="Nova Odessa">Nova Odessa</option>
+                <option value="Americana">Americana</option>
+                <option value="Outras cidades da região">Outras cidades da região</option>
+              </select>
             </div>
           </div>
 
@@ -438,7 +481,7 @@ export default function Home() {
               💬 Negociação direta no WhatsApp
             </span>
             <span style={{ backgroundColor: 'rgba(255,255,255,0.8)', padding: '6px 14px', borderRadius: '999px', border: '1px solid #e2e8f0' }}>
-              🌸 Exclusivo para Sumaré e região
+              🌸 Sumaré, região e São Paulo capital
             </span>
             {negociosFechados > 0 && (
               <span style={{ backgroundColor: '#ecfdf5', color: '#065f46', padding: '6px 14px', borderRadius: '999px', border: '1px solid #a7f3d0', fontWeight: '700' }}>
@@ -461,7 +504,7 @@ export default function Home() {
             }}
           >
             <h2 style={{ fontSize: '22px', fontWeight: '800', color: '#0f172a', margin: 0 }}>
-              Destaques em Sumaré
+              {filtroCidade === 'Todas' ? 'Destaques na Região e São Paulo' : `Destaques em ${filtroCidade}`}
             </h2>
             <span
               style={{
@@ -480,7 +523,7 @@ export default function Home() {
 
           {carregando ? (
             <div style={{ textAlign: 'center', padding: '48px', color: '#64748b', fontSize: '15px' }}>
-              A carregar oportunidades em Sumaré...
+              A carregar oportunidades...
             </div>
           ) : erroConfig ? (
             <div
@@ -518,7 +561,7 @@ export default function Home() {
             >
               <div style={{ fontSize: '36px', marginBottom: '10px' }}>🌸</div>
               <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', marginBottom: '8px' }}>
-                Seja um dos primeiros a anunciar em Sumaré!
+                Seja um dos primeiros a anunciar nesta cidade!
               </h3>
               <p style={{ fontSize: '14px', color: '#475569', marginBottom: '20px' }}>
                 Nenhum anúncio corresponde à sua busca no momento. Publique gratuitamente o seu imóvel ou veículo.
@@ -610,7 +653,7 @@ export default function Home() {
 
                     <div style={{ padding: '18px', flex: 1, display: 'flex', flexDirection: 'column' }}>
                       <div style={{ fontSize: '12px', color: '#7e22ce', fontWeight: '700', marginBottom: '4px' }}>
-                        📍 {item.bairro || 'Sumaré/SP'}
+                        📍 {item.bairro ? `${item.bairro} • ` : ''}{item.cidade || 'Sumaré'}/SP
                       </div>
                       <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0f172a', margin: '0 0 8px' }}>
                         {item.titulo}
@@ -627,4 +670,59 @@ export default function Home() {
                           flex: 1,
                         }}
                       >
-                        {
+                        {item.descricao}
+                      </p>
+
+                      <a
+                        href={`https://wa.me/${whatsappLimpo}?text=${encodeURIComponent(
+                          `Olá! Vi seu anúncio "${item.titulo}" (${item.cidade || 'Sumaré'}) no Direto com o Dono e tenho interesse.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          display: 'block',
+                          textAlign: 'center',
+                          textDecoration: 'none',
+                          background: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
+                          color: '#ffffff',
+                          fontWeight: '700',
+                          fontSize: '14px',
+                          padding: '11px 16px',
+                          borderRadius: '12px',
+                          boxShadow: '0 4px 12px rgba(22, 163, 74, 0.25)',
+                        }}
+                      >
+                        💬 Falar Direto com o Dono
+                      </a>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </main>
+
+      {/* Rodapé Elegante */}
+      <footer
+        style={{
+          position: 'relative',
+          zIndex: 10,
+          backgroundColor: '#0f172a',
+          color: '#cbd5e1',
+          padding: '32px 20px',
+          textAlign: 'center',
+        }}
+      >
+        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+          <div style={{ fontWeight: '800', fontSize: '16px', color: '#ffffff', marginBottom: '6px' }}>
+            🌸 Direto com o Dono
+          </div>
+          <p style={{ fontSize: '13px', color: '#94a3b8', margin: 0 }}>
+            Plataforma de classificados diretos em Sumaré, região e São Paulo capital. Negocie sempre diretamente com o proprietário.
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}
