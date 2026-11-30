@@ -125,6 +125,29 @@ function formatarCpf(valor) {
     .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
 }
 
+function extrairCaminhoStorage(valorOuUrl) {
+  if (!valorOuUrl) return '';
+  if (!valorOuUrl.startsWith('http')) return valorOuUrl;
+  const marcador = `/object/public/${BUCKET_VERIFICACAO}/`;
+  const idx = valorOuUrl.indexOf(marcador);
+  if (idx !== -1) {
+    return decodeURIComponent(valorOuUrl.slice(idx + marcador.length).split('?')[0]);
+  }
+  return '';
+}
+
+async function resolverUrlImagem(valorOuUrl) {
+  if (!valorOuUrl) return '';
+  const caminho = extrairCaminhoStorage(valorOuUrl);
+  if (caminho) {
+    const { data: signed } = await supabase.storage
+      .from(BUCKET_VERIFICACAO)
+      .createSignedUrl(caminho, 3600);
+    if (signed?.signedUrl) return signed.signedUrl;
+  }
+  return valorOuUrl.startsWith('http') ? valorOuUrl : '';
+}
+
 export default function PainelPage() {
   const [userId, setUserId] = useState(null);
   const [userEmail, setUserEmail] = useState('');
@@ -142,16 +165,16 @@ export default function PainelPage() {
   const [anuncios, setAnuncios] = useState([]);
   const [carregando, setCarregando] = useState(true);
 
-  // Identificação e verificação (arquivo ou foto pela câmera)
+  // Identificação e verificação
   const [nomePerfil, setNomePerfil] = useState('');
   const [whatsappPerfil, setWhatsappPerfil] = useState('');
   const [cpfIdentidade, setCpfIdentidade] = useState('');
   const [arquivoDocumento, setArquivoDocumento] = useState(null);
   const [previewDocumento, setPreviewDocumento] = useState('');
-  const [documentoUrlAtual, setDocumentoUrlAtual] = useState('');
+  const [documentoGuardado, setDocumentoGuardado] = useState('');
   const [arquivoSelfie, setArquivoSelfie] = useState(null);
   const [previewSelfie, setPreviewSelfie] = useState('');
-  const [selfieUrlAtual, setSelfieUrlAtual] = useState('');
+  const [selfieGuardada, setSelfieGuardada] = useState('');
   const [salvandoIdentidade, setSalvandoIdentidade] = useState(false);
   const [msgIdentidade, setMsgIdentidade] = useState('');
 
@@ -247,10 +270,16 @@ export default function PainelPage() {
       setWhatsappPerfil(perfilNormalizado.whatsapp);
       setCpfIdentidade(cpfSalvo);
       setCpfPagamento((atual) => atual || cpfSalvo);
-      setDocumentoUrlAtual(perfilNormalizado.documento_url);
-      setPreviewDocumento(perfilNormalizado.documento_url);
-      setSelfieUrlAtual(perfilNormalizado.selfie_url);
-      setPreviewSelfie(perfilNormalizado.selfie_url);
+      setDocumentoGuardado(perfilNormalizado.documento_url);
+      setSelfieGuardada(perfilNormalizado.selfie_url);
+
+      const [urlDocVisivel, urlSelfieVisivel] = await Promise.all([
+        resolverUrlImagem(perfilNormalizado.documento_url),
+        resolverUrlImagem(perfilNormalizado.selfie_url),
+      ]);
+
+      setPreviewDocumento(urlDocVisivel);
+      setPreviewSelfie(urlSelfieVisivel);
 
       if (!whatsapp && perfilNormalizado.whatsapp) {
         setWhatsapp(perfilNormalizado.whatsapp);
@@ -302,11 +331,7 @@ export default function PainelPage() {
       throw new Error(uploadError.message);
     }
 
-    const { data } = supabase.storage
-      .from(BUCKET_VERIFICACAO)
-      .getPublicUrl(caminho);
-
-    return data?.publicUrl || '';
+    return caminho;
   }
 
   async function encerrarSessao() {
@@ -331,8 +356,8 @@ export default function PainelPage() {
       return;
     }
 
-    const temDocumento = Boolean(arquivoDocumento || documentoUrlAtual);
-    const temSelfie = Boolean(arquivoSelfie || selfieUrlAtual);
+    const temDocumento = Boolean(arquivoDocumento || documentoGuardado);
+    const temSelfie = Boolean(arquivoSelfie || selfieGuardada);
 
     if (!temDocumento && !temSelfie) {
       setMsgIdentidade(
@@ -343,15 +368,15 @@ export default function PainelPage() {
 
     setSalvandoIdentidade(true);
     try {
-      let urlDocFinal = documentoUrlAtual;
-      let urlSelfieFinal = selfieUrlAtual;
+      let caminhoDocFinal = documentoGuardado;
+      let caminhoSelfieFinal = selfieGuardada;
 
       if (arquivoDocumento) {
-        urlDocFinal = await enviarArquivoParaStorage(arquivoDocumento, 'documento');
+        caminhoDocFinal = await enviarArquivoParaStorage(arquivoDocumento, 'documento');
       }
 
       if (arquivoSelfie) {
-        urlSelfieFinal = await enviarArquivoParaStorage(arquivoSelfie, 'selfie');
+        caminhoSelfieFinal = await enviarArquivoParaStorage(arquivoSelfie, 'selfie');
       }
 
       const proximoStatus =
@@ -361,8 +386,8 @@ export default function PainelPage() {
         id: userId,
         nome: nomePerfil.trim(),
         whatsapp: whatsappPerfil.trim(),
-        documento_url: urlDocFinal,
-        selfie_url: urlSelfieFinal,
+        documento_url: caminhoDocFinal,
+        selfie_url: caminhoSelfieFinal,
         status_verificacao: proximoStatus,
       };
 
@@ -743,7 +768,7 @@ export default function PainelPage() {
             />
           </div>
 
-          {/* Foto do documento: adicionar arquivo ou tirar foto */}
+          {/* Foto do documento */}
           <div
             style={{
               borderRadius: '18px',
@@ -809,6 +834,7 @@ export default function PainelPage() {
               <img
                 src={previewDocumento}
                 alt="Prévia do documento"
+                onError={() => setPreviewDocumento('')}
                 style={{
                   width: '100%',
                   maxHeight: '180px',
@@ -818,9 +844,15 @@ export default function PainelPage() {
                 }}
               />
             )}
+
+            {!previewDocumento && documentoGuardado && !arquivoDocumento && (
+              <p style={{ margin: 0, fontSize: '12px', fontWeight: 500, color: '#047857' }}>
+                ✓ Documento enviado para análise
+              </p>
+            )}
           </div>
 
-          {/* Selfie com documento: adicionar arquivo ou tirar selfie */}
+          {/* Selfie com documento */}
           <div
             style={{
               borderRadius: '18px',
@@ -886,6 +918,7 @@ export default function PainelPage() {
               <img
                 src={previewSelfie}
                 alt="Prévia da selfie"
+                onError={() => setPreviewSelfie('')}
                 style={{
                   width: '100%',
                   maxHeight: '180px',
@@ -894,6 +927,12 @@ export default function PainelPage() {
                   border: '1px solid #e2e8f0',
                 }}
               />
+            )}
+
+            {!previewSelfie && selfieGuardada && !arquivoSelfie && (
+              <p style={{ margin: 0, fontSize: '12px', fontWeight: 500, color: '#7e22ce' }}>
+                ✓ Selfie enviada para análise
+              </p>
             )}
           </div>
 
