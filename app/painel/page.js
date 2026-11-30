@@ -22,30 +22,33 @@ const CIDADES_DISPONIVEIS = [
   'Outras cidades da região',
 ];
 
-const ORQUIDEAS_FUNDO_SVG =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%23d946ef' stroke-opacity='0.14' stroke-width='1.5'%3E%3Cpath d='M45 340 C65 240, 115 175, 165 110'/%3E%3Cpath d='M95 225 C60 205, 55 165, 88 152 C108 170, 106 202, 95 225 Z' fill='%23ec4899' fill-opacity='0.07'/%3E%3Cpath d='M110 190 C130 155, 170 155, 178 188 C158 208, 128 204, 110 190 Z' fill='%23a855f7' fill-opacity='0.07'/%3E%3Cpath d='M145 135 C120 105, 132 68, 166 72 C182 95, 170 124, 145 135 Z' fill='%23ec4899' fill-opacity='0.08'/%3E%3Cpath d='M165 110 C198 85, 235 102, 226 136 C202 152, 176 138, 165 110 Z' fill='%23c026d3' fill-opacity='0.07'/%3E%3Cpath d='M265 345 C250 260, 225 205, 195 155'/%3E%3Cpath d='M232 230 C268 215, 282 178, 252 160 C228 172, 222 204, 232 230 Z' fill='%23a855f7' fill-opacity='0.07'/%3E%3Cpath d='M295 95 C275 72, 288 42, 315 48 C328 66, 316 88, 295 95 Z' fill='%23ec4899' fill-opacity='0.07'/%3E%3C/g%3E%3C/svg%3E\")";
+const FUNDO_ORQUIDEAS_VITRINE = {
+  backgroundColor: '#f6f7f9',
+  backgroundImage:
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M70 510 C95 380, 155 280, 215 170' stroke='%23c4b5fd' stroke-opacity='0.28' stroke-width='2'/%3E%3Cpath d='M135 335 C85 315, 78 260, 122 242 C152 265, 150 305, 135 335 Z' fill='%23f5d0fe' fill-opacity='0.22' stroke='%23e879f9' stroke-opacity='0.3' stroke-width='1.5'/%3E%3Cpath d='M155 290 C185 245, 238 248, 248 290 C222 318, 180 312, 155 290 Z' fill='%23ddd6fe' fill-opacity='0.22' stroke='%23c084fc' stroke-opacity='0.3' stroke-width='1.5'/%3E%3Cpath d='M195 210 C162 170, 178 122, 222 128 C245 158, 228 196, 195 210 Z' fill='%23fbcfe8' fill-opacity='0.25' stroke='%23f472b6' stroke-opacity='0.32' stroke-width='1.5'/%3E%3Cpath d='M215 170 C258 138, 308 160, 296 205 C265 225, 230 205, 215 170 Z' fill='%23f5d0fe' fill-opacity='0.22' stroke='%23e879f9' stroke-opacity='0.3' stroke-width='1.5'/%3E%3Cpath d='M430 515 C405 400, 370 325, 330 250' stroke='%23c4b5fd' stroke-opacity='0.25' stroke-width='2'/%3E%3Cpath d='M380 355 C428 335, 445 285, 405 262 C372 278, 365 320, 380 355 Z' fill='%23ddd6fe' fill-opacity='0.2' stroke='%23c084fc' stroke-opacity='0.28' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E\")",
+};
 
 function rotuloVerificacao(status) {
   switch (status) {
     case 'verificado':
       return {
         texto: 'Dono Verificado',
-        classe: 'bg-emerald-100 text-emerald-800 border border-emerald-200',
+        classe: 'bg-emerald-100 text-emerald-800',
       };
     case 'em_analise':
       return {
         texto: 'Em Análise',
-        classe: 'bg-amber-100 text-amber-800 border border-amber-200',
+        classe: 'bg-amber-100 text-amber-800',
       };
     case 'recusado':
       return {
-        texto: 'Recusado — Reenviar',
-        classe: 'bg-rose-100 text-rose-800 border border-rose-200',
+        texto: 'Recusado',
+        classe: 'bg-rose-100 text-rose-800',
       };
     default:
       return {
         texto: 'Pendente',
-        classe: 'bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200',
+        classe: 'bg-slate-100 text-slate-700',
       };
   }
 }
@@ -66,7 +69,7 @@ export default function PainelPage() {
   const [anuncios, setAnuncios] = useState([]);
   const [carregando, setCarregando] = useState(true);
 
-  // Estados da verificação de identidade
+  // Verificação de identidade
   const [nomePerfil, setNomePerfil] = useState('');
   const [whatsappPerfil, setWhatsappPerfil] = useState('');
   const [documentoUrl, setDocumentoUrl] = useState('');
@@ -74,7 +77,7 @@ export default function PainelPage() {
   const [salvandoIdentidade, setSalvandoIdentidade] = useState(false);
   const [msgIdentidade, setMsgIdentidade] = useState('');
 
-  // Estados do formulário de novo anúncio
+  // Publicar novo anúncio
   const [titulo, setTitulo] = useState('');
   const [categoria, setCategoria] = useState('Imóveis');
   const [cidade, setCidade] = useState('Sumaré');
@@ -86,10 +89,10 @@ export default function PainelPage() {
   const [salvandoAnuncio, setSalvandoAnuncio] = useState(false);
   const [msgAnuncio, setMsgAnuncio] = useState('');
 
-  // Modal de feedback ao concluir negócio
+  // Concluir negócio
   const [anuncioConcluindo, setAnuncioConcluindo] = useState(null);
 
-  // Estados de pagamento Pix / Cartão
+  // Pagamento Pix / Cartão
   const [planoSelecionado, setPlanoSelecionado] = useState(null);
   const [cpf, setCpf] = useState('');
   const [carregandoPix, setCarregandoPix] = useState(false);
@@ -220,15 +223,11 @@ export default function PainelPage() {
       );
 
       if (error) {
-        setMsgIdentidade('Erro ao salvar verificação de identidade: ' + error.message);
+        setMsgIdentidade('Erro ao salvar: ' + error.message);
         return;
       }
 
-      setMsgIdentidade(
-        proximoStatus === 'verificado'
-          ? 'Dados de identidade atualizados com sucesso!'
-          : 'Documentação enviada! Status atualizado para Em Análise.'
-      );
+      setMsgIdentidade('Documento e dados salvos com sucesso!');
       await carregarDados();
     } finally {
       setSalvandoIdentidade(false);
@@ -245,7 +244,7 @@ export default function PainelPage() {
 
     if (vagasDisponiveis <= 0) {
       setMsgAnuncio(
-        'Você atingiu o limite de anúncios ativos do seu plano. Pause ou marque um anúncio como vendido/alugado para liberar vaga, ou escolha um plano abaixo.'
+        'Você atingiu o limite de anúncios ativos do seu plano. Pause ou encerre um anúncio para liberar vaga.'
       );
       return;
     }
@@ -282,31 +281,15 @@ export default function PainelPage() {
       setPreco('');
       setImagemUrl('');
       setDescricao('');
-      setMsgAnuncio('Anúncio publicado com sucesso na vitrine!');
+      setMsgAnuncio('Anúncio publicado com sucesso!');
       await carregarDados();
     } finally {
       setSalvandoAnuncio(false);
     }
   }
 
-  async function alternarPausa(item) {
-    const novoStatus = item.status === 'ativo' ? 'pausado' : 'ativo';
-
-    if (novoStatus === 'ativo' && vagasDisponiveis <= 0) {
-      alert(
-        'Sem vagas ativas disponíveis no plano atual. Pause outro anúncio ou atualize seu plano.'
-      );
-      return;
-    }
-
-    await supabase
-      .from('anuncio')
-      .update({
-        status: novoStatus,
-        atualizado_em: new Date().toISOString(),
-      })
-      .eq('id', item.id);
-
+  async function excluirOuEncerrar(item) {
+    await supabase.from('anuncio').delete().eq('id', item.id);
     await carregarDados();
   }
 
@@ -396,11 +379,11 @@ export default function PainelPage() {
   if (carregando) {
     return (
       <div
-        className="min-h-screen bg-[#fdf8ff] text-slate-800 flex items-center justify-center p-6"
-        style={{ backgroundImage: ORQUIDEAS_FUNDO_SVG }}
+        className="min-h-screen flex items-center justify-center p-6 text-slate-700"
+        style={FUNDO_ORQUIDEAS_VITRINE}
       >
-        <div className="rounded-2xl bg-white/95 border border-fuchsia-100 px-6 py-4 shadow-sm text-sm font-medium text-fuchsia-950">
-          Carregando seu painel...
+        <div className="rounded-3xl bg-white px-6 py-4 shadow-sm text-sm font-medium">
+          Carregando painel...
         </div>
       </div>
     );
@@ -409,18 +392,18 @@ export default function PainelPage() {
   if (!userId) {
     return (
       <div
-        className="min-h-screen bg-[#fdf8ff] text-slate-800 flex items-center justify-center p-6"
-        style={{ backgroundImage: ORQUIDEAS_FUNDO_SVG }}
+        className="min-h-screen flex items-center justify-center p-6 text-slate-800"
+        style={FUNDO_ORQUIDEAS_VITRINE}
       >
-        <div className="max-w-md w-full rounded-2xl bg-white/95 border border-fuchsia-100 p-6 shadow-md space-y-4 text-center">
-          <p className="font-semibold text-slate-900">
+        <div className="max-w-sm w-full rounded-3xl bg-white p-6 shadow-sm space-y-4 text-center">
+          <p className="font-bold text-slate-900">
             Você precisa estar logado para acessar o painel.
           </p>
           <Link
             href="/entrar"
-            className="inline-block rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 px-5 py-2.5 text-sm font-semibold text-white shadow"
+            className="inline-block w-full rounded-xl bg-purple-600 px-5 py-3 text-sm font-bold text-white"
           >
-            Ir para entrar
+            Entrar na conta
           </Link>
         </div>
       </div>
@@ -429,22 +412,22 @@ export default function PainelPage() {
 
   return (
     <div
-      className="min-h-screen bg-[#fdf8ff] text-slate-800"
-      style={{ backgroundImage: ORQUIDEAS_FUNDO_SVG }}
+      className="min-h-screen text-slate-800 flex flex-col"
+      style={FUNDO_ORQUIDEAS_VITRINE}
     >
-      {/* Cabeçalho estilo Orquídeas */}
-      <header className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-fuchsia-100">
-        <div className="max-w-3xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      {/* Topo igual às capturas anteriores */}
+      <header className="bg-white/95 backdrop-blur border-b border-slate-200/80">
+        <div className="max-w-md mx-auto px-4 py-4 space-y-3">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-fuchsia-600 to-purple-700 text-white font-bold flex items-center justify-center shadow-sm">
+            <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-purple-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
               DD
             </div>
             <div>
-              <p className="font-bold text-slate-900 leading-tight">
+              <h1 className="text-lg font-extrabold text-slate-900 leading-tight">
                 Direto com o Dono
-              </p>
-              <p className="text-xs text-fuchsia-700 font-medium">
-                Sumaré • Cidade das Orquídeas e região
+              </h1>
+              <p className="text-xs font-semibold text-purple-600">
+                Sumaré • Cidade das Orquídeas
               </p>
             </div>
           </div>
@@ -452,14 +435,14 @@ export default function PainelPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="rounded-xl border border-fuchsia-200 bg-fuchsia-50/70 px-3 py-1.5 text-xs font-semibold text-fuchsia-900 hover:bg-fuchsia-100"
+              className="rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-3.5 py-2 text-xs font-bold"
             >
               ← Vitrine
             </Link>
             <button
               type="button"
               onClick={encerrarSessao}
-              className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+              className="rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 px-3.5 py-2 text-xs font-bold"
             >
               Terminar sessão
             </button>
@@ -467,74 +450,37 @@ export default function PainelPage() {
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 py-6 space-y-6">
-        {/* 1. Resumo do Plano e Status */}
-        <section className="rounded-2xl bg-white/95 border border-fuchsia-100 p-5 shadow-sm space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h1 className="text-xl font-bold text-slate-900">
-              Seu Plano Atual
-            </h1>
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${badgeIdentidade.classe}`}
-              >
-                {badgeIdentidade.texto}
-              </span>
-              <span className="rounded-full bg-purple-100 text-purple-800 border border-purple-200 px-3 py-1 text-xs font-bold uppercase">
-                {perfil.plano} ({perfil.limite_anuncios}{' '}
-                {perfil.limite_anuncios === 1 ? 'anúncio' : 'anúncios'})
-              </span>
-            </div>
-          </div>
-
-          <p className="text-sm text-slate-700">
-            Você utilizou{' '}
-            <strong>
-              {anunciosAtivos} de {perfil.limite_anuncios}
-            </strong>{' '}
-            anúncios ativos disponíveis no seu plano atual
-            {perfil.plano_expira_em && (
-              <>
-                {' '}
-                · Válido até{' '}
-                <strong>
-                  {new Date(perfil.plano_expira_em).toLocaleDateString('pt-BR')}
-                </strong>
-              </>
-            )}
-            .
-          </p>
-
-          <p className="text-xs text-slate-500">
-            0% de comissão sobre venda ou aluguel. Se fechar negócio rápido, marque como concluído para liberar sua vaga dentro do período ativo.
-          </p>
-        </section>
-
-        {/* 2. Verificação de Identidade */}
+      <main className="flex-1 max-w-md w-full mx-auto px-4 py-5 space-y-4">
+        {/* Card 1: Verificação de Identidade */}
         <form
           onSubmit={salvarIdentidade}
-          className="rounded-2xl bg-white/95 border border-fuchsia-100 p-5 shadow-sm space-y-4"
+          className="rounded-3xl bg-white p-5 shadow-sm border border-slate-100 space-y-4"
         >
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="text-lg" aria-hidden="true">
+                🛡️
+              </span>
+              <h2 className="text-base font-extrabold text-slate-900 leading-snug">
                 Verificação de Identidade
               </h2>
-              <p className="text-xs text-slate-600 mt-0.5">
-                Envie seus dados e links de documento e selfie para ganhar o selo{' '}
-                <strong>Dono Verificado</strong> e passar mais confiança no WhatsApp.
-              </p>
             </div>
             <span
-              className={`rounded-full px-3 py-1 text-xs font-semibold ${badgeIdentidade.classe}`}
+              className={`rounded-full px-3 py-1 text-[11px] font-bold ${badgeIdentidade.classe}`}
             >
               {badgeIdentidade.texto}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Envie seus dados e links de documento/selfie para ganhar o selo{' '}
+            <strong className="text-slate-900">Dono Verificado</strong> e passar
+            mais confiança em negociações diretas no WhatsApp.
+          </p>
+
+          <div className="space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-bold text-slate-700 mb-1">
                 Nome completo
               </label>
               <input
@@ -542,25 +488,25 @@ export default function PainelPage() {
                 value={nomePerfil}
                 onChange={(e) => setNomePerfil(e.target.value)}
                 placeholder="Seu nome completo"
-                className="mt-1 w-full rounded-xl border border-fuchsia-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-fuchsia-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                WhatsApp de contato
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                WhatsApp
               </label>
               <input
                 type="text"
                 value={whatsappPerfil}
                 onChange={(e) => setWhatsappPerfil(e.target.value)}
-                placeholder="Ex.: 19999999999"
-                className="mt-1 w-full rounded-xl border border-fuchsia-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-fuchsia-500 focus:outline-none"
+                placeholder="19995819397"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-bold text-slate-700 mb-1">
                 Link do documento (RG / CNH)
               </label>
               <input
@@ -568,12 +514,12 @@ export default function PainelPage() {
                 value={documentoUrl}
                 onChange={(e) => setDocumentoUrl(e.target.value)}
                 placeholder="https://..."
-                className="mt-1 w-full rounded-xl border border-fuchsia-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-fuchsia-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-bold text-slate-700 mb-1">
                 Link da selfie com documento
               </label>
               <input
@@ -581,7 +527,7 @@ export default function PainelPage() {
                 value={selfieUrl}
                 onChange={(e) => setSelfieUrl(e.target.value)}
                 placeholder="https://..."
-                className="mt-1 w-full rounded-xl border border-fuchsia-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-fuchsia-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900"
               />
             </div>
           </div>
@@ -589,134 +535,172 @@ export default function PainelPage() {
           <button
             type="submit"
             disabled={salvandoIdentidade}
-            className="w-full sm:w-auto rounded-xl bg-slate-900 hover:bg-slate-800 px-5 py-2.5 text-sm font-semibold text-white shadow-sm disabled:opacity-50"
+            className="w-full rounded-xl bg-slate-900 hover:bg-slate-800 py-3 text-xs font-bold text-white disabled:opacity-50"
           >
-            {salvandoIdentidade
-              ? 'Enviando verificação...'
-              : 'Enviar / Salvar Identidade'}
+            {salvandoIdentidade ? 'Enviando...' : 'Enviar Documento'}
           </button>
 
           {msgIdentidade && (
-            <p className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2">
+            <p className="text-xs font-semibold text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2">
               {msgIdentidade}
             </p>
           )}
         </form>
 
-        {/* 3. Publicar Novo Anúncio */}
+        {/* Card 2: Seu Plano Atual */}
+        <section className="rounded-3xl bg-white p-5 shadow-sm border border-slate-100 space-y-3">
+          <div className="flex items-center gap-2">
+            <span className="text-base" aria-hidden="true">
+              💎
+            </span>
+            <h2 className="text-base font-extrabold text-slate-900">
+              Seu Plano Atual
+            </h2>
+          </div>
+
+          <span className="inline-block rounded-full bg-purple-100 text-purple-700 px-3 py-1 text-[11px] font-extrabold uppercase">
+            {perfil.plano} ({perfil.limite_anuncios}{' '}
+            {perfil.limite_anuncios === 1 ? 'ANÚNCIO' : 'ANÚNCIOS'})
+          </span>
+
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Você utilizou{' '}
+            <strong className="text-slate-900">
+              {anunciosAtivos} de {perfil.limite_anuncios}
+            </strong>{' '}
+            anúncios ativos disponíveis no seu plano atual.
+            {perfil.plano_expira_em && (
+              <>
+                {' '}
+                Válido até{' '}
+                <strong className="text-slate-900">
+                  {new Date(perfil.plano_expira_em).toLocaleDateString('pt-BR')}
+                </strong>
+                .
+              </>
+            )}
+          </p>
+
+          <a
+            href="#planos-section"
+            className="block w-full text-center rounded-xl bg-purple-600 hover:bg-purple-700 py-3 px-4 text-xs font-bold text-white leading-snug"
+          >
+            Ver Planos Grátis, Recomendado e Premium
+          </a>
+        </section>
+
+        {/* Card 3: Publicar Novo Anúncio */}
         <form
           onSubmit={publicarAnuncio}
-          className="rounded-2xl bg-white/95 border border-fuchsia-100 p-5 shadow-sm space-y-4"
+          className="rounded-3xl bg-white p-5 shadow-sm border border-slate-100 space-y-3.5"
         >
-          <h2 className="text-lg font-bold text-slate-900">
+          <h2 className="text-base font-extrabold text-slate-900">
             Publicar Novo Anúncio
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Título do Anúncio
-              </label>
-              <input
-                required
-                type="text"
-                value={titulo}
-                onChange={(e) => setTitulo(e.target.value)}
-                placeholder="Ex.: Casa 3 dormitórios no Nova Veneza"
-                className="mt-1 w-full rounded-xl border border-fuchsia-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-fuchsia-500 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Categoria
-              </label>
-              <select
-                value={categoria}
-                onChange={(e) => setCategoria(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-fuchsia-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-fuchsia-500 focus:outline-none"
-              >
-                <option value="Imóveis">Imóveis</option>
-                <option value="Veículos">Veículos</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Cidade
-              </label>
-              <select
-                value={cidade}
-                onChange={(e) => setCidade(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-fuchsia-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-fuchsia-500 focus:outline-none"
-              >
-                {CIDADES_DISPONIVEIS.map((nomeCidade) => (
-                  <option key={nomeCidade} value={nomeCidade}>
-                    {nomeCidade}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Bairro ou região
-              </label>
-              <input
-                required
-                type="text"
-                value={bairro}
-                onChange={(e) => setBairro(e.target.value)}
-                placeholder="Ex.: Centro, Matão, Nova Veneza"
-                className="mt-1 w-full rounded-xl border border-fuchsia-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-fuchsia-500 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Valor (R$)
-              </label>
-              <input
-                required
-                type="number"
-                step="0.01"
-                value={preco}
-                onChange={(e) => setPreco(e.target.value)}
-                placeholder="Ex.: 350000"
-                className="mt-1 w-full rounded-xl border border-fuchsia-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-fuchsia-500 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                WhatsApp do Proprietário (botão direto)
-              </label>
-              <input
-                required
-                type="text"
-                value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value)}
-                placeholder="Ex.: 19995819397"
-                className="mt-1 w-full rounded-xl border border-fuchsia-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-fuchsia-500 focus:outline-none"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700">
-                Link da Fotografia Principal
-              </label>
-              <input
-                type="url"
-                value={imagemUrl}
-                onChange={(e) => setImagemUrl(e.target.value)}
-                placeholder="https://..."
-                className="mt-1 w-full rounded-xl border border-fuchsia-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-fuchsia-500 focus:outline-none"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Título do Anúncio
+            </label>
+            <input
+              required
+              type="text"
+              value={titulo}
+              onChange={(e) => setTitulo(e.target.value)}
+              placeholder="Ex: Casa 3 dormitórios no Nova Veneza"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900"
+            />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Categoria
+            </label>
+            <select
+              value={categoria}
+              onChange={(e) => setCategoria(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900"
+            >
+              <option value="Imóveis">Imóvel</option>
+              <option value="Veículos">Veículo</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Cidade
+            </label>
+            <select
+              value={cidade}
+              onChange={(e) => setCidade(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900"
+            >
+              {CIDADES_DISPONIVEIS.map((nomeCidade) => (
+                <option key={nomeCidade} value={nomeCidade}>
+                  {nomeCidade}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Bairro em {cidade}
+            </label>
+            <input
+              required
+              type="text"
+              value={bairro}
+              onChange={(e) => setBairro(e.target.value)}
+              placeholder="Ex: Centro, Matão, Nova Veneza"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Valor
+            </label>
+            <input
+              required
+              type="number"
+              step="0.01"
+              value={preco}
+              onChange={(e) => setPreco(e.target.value)}
+              placeholder="Ex: R$ 350.000 ou R$ 68.000"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              WhatsApp do Proprietário (botão direto)
+            </label>
+            <input
+              required
+              type="text"
+              value={whatsapp}
+              onChange={(e) => setWhatsapp(e.target.value)}
+              placeholder="19995819397"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Fotografia Principal (URL)
+            </label>
+            <input
+              type="url"
+              value={imagemUrl}
+              onChange={(e) => setImagemUrl(e.target.value)}
+              placeholder="https://..."
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
               Descrição Detalhada
             </label>
             <textarea
@@ -725,119 +709,105 @@ export default function PainelPage() {
               value={descricao}
               onChange={(e) => setDescricao(e.target.value)}
               placeholder="Descreva os detalhes do imóvel ou veículo, estado de conservação, documentação..."
-              className="mt-1 w-full rounded-xl border border-fuchsia-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-fuchsia-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900"
             />
           </div>
 
           <button
             type="submit"
             disabled={salvandoAnuncio || vagasDisponiveis <= 0}
-            className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-sm disabled:opacity-50"
+            className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 py-3 text-xs font-bold text-white disabled:opacity-50"
           >
             {salvandoAnuncio ? 'Publicando...' : 'Publicar Anúncio Agora'}
           </button>
 
           {msgAnuncio && (
-            <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2">
+            <p className="text-xs font-semibold text-amber-800 bg-amber-50 rounded-xl px-3 py-2">
               {msgAnuncio}
             </p>
           )}
         </form>
 
-        {/* 4. Os Meus Anúncios */}
-        <section className="rounded-2xl bg-white/95 border border-fuchsia-100 p-5 shadow-sm space-y-4">
-          <h2 className="text-lg font-bold text-slate-900">
+        {/* Card 4: Os Meus Anúncios */}
+        <section className="rounded-3xl bg-white p-5 shadow-sm border border-slate-100 space-y-3">
+          <h2 className="text-base font-extrabold text-slate-900">
             Os Meus Anúncios ({anuncios.length})
           </h2>
 
           {anuncios.length === 0 ? (
-            <div className="rounded-xl bg-fuchsia-50/50 border border-fuchsia-100 p-4 text-sm text-slate-600">
+            <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 text-xs text-slate-500">
               Ainda não publicaste nenhum anúncio.
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {anuncios.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-fuchsia-100 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="rounded-2xl border border-slate-100 bg-white p-3.5 flex items-center justify-between gap-3"
                 >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-slate-900">{item.titulo}</span>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          item.status === 'ativo'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : item.status === 'pausado'
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-slate-200 text-slate-700'
-                        }`}
-                      >
-                        {item.status === 'ativo'
-                          ? 'Ativo na vitrine'
-                          : item.status === 'pausado'
-                          ? 'Pausado'
-                          : 'Vendido / Alugado'}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-600 mt-1">
-                      {item.categoria} · {item.bairro ? `${item.bairro}, ` : ''}
-                      {item.cidade || 'Sumaré'} · R${' '}
-                      {Number(item.preco || 0).toLocaleString('pt-BR')}
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold text-purple-600">
+                      {item.categoria}
+                    </p>
+                    <p className="text-sm font-extrabold text-slate-900 truncate">
+                      {item.titulo}
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      {item.bairro || item.cidade || 'Sumaré'} ·{' '}
+                      {Number(item.preco || 0).toLocaleString('pt-BR', {
+                        minimumFractionDigits: 2,
+                      })}{' '}
+                      · WhatsApp: {item.whatsapp}
                     </p>
                   </div>
 
-                  {item.status !== 'concluido' && (
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => alternarPausa(item)}
-                        className="rounded-xl border border-fuchsia-200 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-fuchsia-50"
-                      >
-                        {item.status === 'ativo' ? 'Pausar' : 'Reativar'}
-                      </button>
-
+                  <div className="flex flex-col gap-1.5 shrink-0">
+                    {item.status !== 'concluido' && (
                       <button
                         type="button"
                         onClick={() => setAnuncioConcluindo(item)}
-                        className="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white"
+                        className="rounded-lg bg-emerald-50 text-emerald-700 px-2.5 py-1 text-[11px] font-bold"
                       >
-                        Marcar Vendido / Alugado
+                        Concluir
                       </button>
-                    </div>
-                  )}
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => excluirOuEncerrar(item)}
+                      className="rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 px-2.5 py-1 text-[11px] font-bold"
+                    >
+                      Excluir
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
           )}
 
           {anuncioConcluindo && (
-            <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 space-y-3">
-              <p className="font-semibold text-sm text-emerald-950">
-                Parabéns pelo negócio em &ldquo;{anuncioConcluindo.titulo}&rdquo;!
-              </p>
-              <p className="text-xs text-emerald-900">
-                Você fechou esse negócio direto com um interessado pelo site? Isso libera sua vaga imediatamente.
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 space-y-2">
+              <p className="text-xs font-bold text-emerald-950">
+                Concluir &ldquo;{anuncioConcluindo.titulo}&rdquo;?
               </p>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => finalizarNegocio(true)}
-                  className="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white"
+                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white"
                 >
-                  Sim, fechei pelo site!
+                  Sim, pelo site
                 </button>
                 <button
                   type="button"
                   onClick={() => finalizarNegocio(false)}
-                  className="rounded-xl bg-slate-700 px-3.5 py-1.5 text-xs font-semibold text-white"
+                  className="rounded-lg bg-slate-700 px-3 py-1.5 text-[11px] font-bold text-white"
                 >
-                  Fechei por fora / Encerrar
+                  Por fora
                 </button>
                 <button
                   type="button"
                   onClick={() => setAnuncioConcluindo(null)}
-                  className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700"
+                  className="rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-[11px] font-semibold text-slate-700"
                 >
                   Cancelar
                 </button>
@@ -846,127 +816,167 @@ export default function PainelPage() {
           )}
         </section>
 
-        {/* 5. Planos e Pagamento (Pix e Cartão) */}
-        <section className="rounded-2xl bg-white/95 border border-fuchsia-100 p-5 shadow-sm space-y-4">
-          <div>
-            <span className="inline-block rounded-full bg-fuchsia-100 text-fuchsia-800 px-3 py-0.5 text-xs font-semibold mb-1">
-              Planos transparentes • 30 dias
+        {/* Seção de Planos + CPF + Pix / Cartão */}
+        <section id="planos-section" className="space-y-4 pt-2">
+          <div className="text-center space-y-1.5">
+            <span className="inline-block rounded-full bg-white px-3 py-1 text-[11px] font-bold text-purple-700 shadow-xs">
+              🌸 Planos transparentes para Sumaré e região
             </span>
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="text-xl font-extrabold text-slate-900">
               Escolha o plano ideal para o seu anúncio
             </h2>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Pagamento único por 30 dias, sem comissão de corretagem e sem renovação automática surpresa.
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Comece gratuitamente com limite de 1 anúncio ou impulsione suas
+              vendas e locações com valores acessíveis e sem comissão de
+              corretagem.
             </p>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              CPF do pagador (11 dígitos para aprovação rápida no Pix)
+          <div className="rounded-3xl bg-white p-4 shadow-sm border border-slate-100 space-y-2">
+            <label className="block text-xs font-bold text-slate-700">
+              CPF do pagador (11 dígitos para Pix)
             </label>
             <input
               type="text"
               value={cpf}
               onChange={(e) => setCpf(e.target.value)}
               placeholder="000.000.000-00"
-              className="mt-1 w-full rounded-xl border border-fuchsia-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-fuchsia-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-900"
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Cartão Recomendado */}
-            <div className="rounded-2xl border-2 border-purple-500 bg-gradient-to-b from-purple-50/60 to-white p-4 space-y-3 shadow-sm">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-bold text-slate-900">Recomendado</p>
-                <span className="rounded-full bg-purple-600 text-white px-2.5 py-0.5 text-[10px] font-bold uppercase">
-                  Mais escolhido
-                </span>
-              </div>
-              <p className="text-2xl font-extrabold text-purple-900">
-                R$ 29,90 <span className="text-xs font-normal text-slate-600">/ 30 dias</span>
-              </p>
-              <p className="text-xs text-slate-700">
-                Até 3 anúncios ativos simultâneos por 30 dias + Selo Destaque na vitrine + troca livre de anúncios.
-              </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                <button
-                  type="button"
-                  disabled={carregandoPix || carregandoCartao}
-                  onClick={() => gerarPagamentoPix('recomendado')}
-                  className="flex-1 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:opacity-95 px-3 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-50"
-                >
-                  {carregandoPix && planoSelecionado === 'recomendado'
-                    ? 'Gerando Pix...'
-                    : 'Pagar com Pix'}
-                </button>
-                <button
-                  type="button"
-                  disabled={carregandoPix || carregandoCartao}
-                  onClick={() => pagarComCartao('recomendado')}
-                  className="rounded-xl border border-purple-200 bg-white hover:bg-purple-50 px-3 py-2.5 text-xs font-semibold text-purple-900 disabled:opacity-50"
-                >
-                  Cartão
-                </button>
-              </div>
+          {/* Plano Grátis */}
+          <div className="rounded-3xl bg-white p-5 shadow-sm border border-slate-100 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-slate-900">
+                Grátis Limitado
+              </h3>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600 uppercase">
+                Essencial
+              </span>
             </div>
+            <p className="text-2xl font-extrabold text-slate-900">
+              R$ 0{' '}
+              <span className="text-xs font-normal text-slate-500">
+                para começar
+              </span>
+            </p>
+            <ul className="text-xs text-slate-600 space-y-1.5">
+              <li>✓ Até 1 anúncio ativo (imóvel ou veículo)</li>
+              <li>✓ Contato direto no WhatsApp sem comissão</li>
+              <li>✓ Presença na vitrine de Sumaré/SP e região</li>
+            </ul>
+            <div className="w-full rounded-xl bg-emerald-600 py-2.5 text-center text-xs font-bold text-white">
+              {perfil.plano === 'gratuito' ? 'Plano Ativo' : 'Plano Base'}
+            </div>
+          </div>
 
-            {/* Cartão Premium */}
-            <div className="rounded-2xl border-2 border-amber-400 bg-gradient-to-b from-amber-50/60 to-white p-4 space-y-3 shadow-sm">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-bold text-slate-900">Premium</p>
-                <span className="rounded-full bg-amber-500 text-slate-950 px-2.5 py-0.5 text-[10px] font-bold uppercase">
-                  Máximo alcance
-                </span>
-              </div>
-              <p className="text-2xl font-extrabold text-amber-900">
-                R$ 59,90 <span className="text-xs font-normal text-slate-600">/ 30 dias</span>
-              </p>
-              <p className="text-xs text-slate-700">
-                Até 10 anúncios ativos simultâneos por 30 dias + Destaque máximo + troca livre de anúncios.
-              </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                <button
-                  type="button"
-                  disabled={carregandoPix || carregandoCartao}
-                  onClick={() => gerarPagamentoPix('premium')}
-                  className="flex-1 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 px-3 py-2.5 text-xs font-bold text-slate-950 shadow-sm disabled:opacity-50"
-                >
-                  {carregandoPix && planoSelecionado === 'premium'
-                    ? 'Gerando Pix...'
-                    : 'Pagar com Pix'}
-                </button>
-                <button
-                  type="button"
-                  disabled={carregandoPix || carregandoCartao}
-                  onClick={() => pagarComCartao('premium')}
-                  className="rounded-xl border border-amber-300 bg-white hover:bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-950 disabled:opacity-50"
-                >
-                  Cartão
-                </button>
-              </div>
+          {/* Plano Recomendado */}
+          <div className="rounded-3xl bg-white p-5 shadow-sm border-2 border-purple-500 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-slate-900">
+                Recomendado
+              </h3>
+              <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-[10px] font-bold text-purple-700 uppercase">
+                Mais escolhido
+              </span>
+            </div>
+            <p className="text-2xl font-extrabold text-slate-900">
+              R$ 29,90{' '}
+              <span className="text-xs font-normal text-slate-500">
+                / 30 dias
+              </span>
+            </p>
+            <ul className="text-xs text-slate-600 space-y-1.5">
+              <li>✓ Até 3 anúncios ativos simultâneos por 30 dias</li>
+              <li>✓ Selo Destaque na vitrine principal</li>
+              <li>✓ Troca livre de anúncios sem comissão</li>
+            </ul>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={carregandoPix || carregandoCartao}
+                onClick={() => gerarPagamentoPix('recomendado')}
+                className="flex-1 rounded-xl bg-purple-600 hover:bg-purple-700 py-3 text-xs font-bold text-white disabled:opacity-50"
+              >
+                {carregandoPix && planoSelecionado === 'recomendado'
+                  ? 'Gerando Pix...'
+                  : 'Escolher Recomendado (Pix)'}
+              </button>
+              <button
+                type="button"
+                disabled={carregandoPix || carregandoCartao}
+                onClick={() => pagarComCartao('recomendado')}
+                className="rounded-xl border border-purple-200 bg-purple-50 px-3.5 py-3 text-xs font-bold text-purple-800 disabled:opacity-50"
+              >
+                Cartão
+              </button>
+            </div>
+          </div>
+
+          {/* Plano Premium */}
+          <div className="rounded-3xl bg-white p-5 shadow-sm border-2 border-amber-400 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-slate-900">
+                Premium Acessível
+              </h3>
+              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 uppercase">
+                Máximo alcance
+              </span>
+            </div>
+            <p className="text-2xl font-extrabold text-slate-900">
+              R$ 59,90{' '}
+              <span className="text-xs font-normal text-slate-500">
+                / 30 dias
+              </span>
+            </p>
+            <ul className="text-xs text-slate-600 space-y-1.5">
+              <li>✓ Até 10 anúncios ativos simultâneos por 30 dias</li>
+              <li>✓ Destaque máximo em buscas e categorias</li>
+              <li>✓ Selo Dono Verificado e divulgação regional</li>
+            </ul>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={carregandoPix || carregandoCartao}
+                onClick={() => gerarPagamentoPix('premium')}
+                className="flex-1 rounded-xl bg-amber-500 hover:bg-amber-600 py-3 text-xs font-bold text-white disabled:opacity-50"
+              >
+                {carregandoPix && planoSelecionado === 'premium'
+                  ? 'Gerando Pix...'
+                  : 'Assinar Premium (Pix)'}
+              </button>
+              <button
+                type="button"
+                disabled={carregandoPix || carregandoCartao}
+                onClick={() => pagarComCartao('premium')}
+                className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3 text-xs font-bold text-amber-900 disabled:opacity-50"
+              >
+                Cartão
+              </button>
             </div>
           </div>
 
           {erroPix && (
-            <p className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2">
+            <div className="rounded-2xl bg-rose-50 border border-rose-200 p-3.5 text-xs font-bold text-rose-700">
               {erroPix}
-            </p>
+            </div>
           )}
 
           {dadosPix && (
-            <div className="rounded-2xl border border-fuchsia-200 bg-fuchsia-50/70 p-4 space-y-3">
-              <p className="font-bold text-sm text-fuchsia-950">
-                Pague o Pix para liberar os 30 dias
+            <div className="rounded-3xl bg-white p-5 shadow-sm border border-purple-200 space-y-3">
+              <p className="text-sm font-extrabold text-slate-900">
+                Pix gerado para liberar os 30 dias
               </p>
-              <p className="text-xs text-slate-700">
-                Assim que o pagamento for confirmado, suas vagas e o destaque são liberados automaticamente.
+              <p className="text-xs text-slate-600">
+                Escaneie o QR Code ou copie o código abaixo no app do seu banco.
               </p>
 
               {dadosPix.qrCodeBase64 && (
                 <img
                   src={`data:image/png;base64,${dadosPix.qrCodeBase64}`}
                   alt="QR Code Pix"
-                  className="h-44 w-44 rounded-xl border border-fuchsia-200 bg-white p-2 shadow-sm"
+                  className="mx-auto h-44 w-44 rounded-2xl border border-slate-200 bg-white p-2"
                 />
               )}
 
@@ -976,14 +986,14 @@ export default function PainelPage() {
                     readOnly
                     rows={3}
                     value={dadosPix.qrCode}
-                    className="w-full rounded-xl border border-fuchsia-200 bg-white p-2.5 text-xs text-slate-900"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[11px] text-slate-900"
                   />
                   <button
                     type="button"
                     onClick={copiarCodigoPix}
-                    className="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-xs font-bold text-white shadow-sm"
+                    className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 py-2.5 text-xs font-bold text-white"
                   >
-                    {copiado ? 'Código copiado!' : 'Copiar código Pix'}
+                    {copiado ? 'Código Pix copiado!' : 'Copiar código Pix'}
                   </button>
                 </div>
               )}
@@ -992,12 +1002,12 @@ export default function PainelPage() {
         </section>
       </main>
 
-      <footer className="mt-10 bg-slate-950 text-white py-6 px-4 text-center space-y-1">
-        <p className="text-sm font-bold text-fuchsia-300">
-          Direto com o Dono Sumaré
-        </p>
-        <p className="text-xs text-slate-400">
-          Plataforma de classificados locais em Sumaré/SP — Cidade das Orquídeas e região, direto com o proprietário.
+      {/* Rodapé escuro igual à captura anterior */}
+      <footer className="mt-8 bg-slate-950 text-white py-6 px-4 text-center space-y-1">
+        <p className="text-sm font-extrabold">🌸 Direto com o Dono Sumaré</p>
+        <p className="text-[11px] text-slate-400 max-w-xs mx-auto leading-relaxed">
+          Plataforma de classificados locais em Sumaré/SP — Cidade das
+          Orquídeas. Negocie sempre diretamente com o proprietário.
         </p>
       </footer>
     </div>
