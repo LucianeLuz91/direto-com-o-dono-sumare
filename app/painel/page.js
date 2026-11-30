@@ -9,7 +9,7 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 );
 
-const BUCKET_VERIFICACAO = 'verificacoes';
+const BUCKET_VERIFICACAO = 'documentos';
 
 const CIDADES_DISPONIVEIS = [
   'Sumaré',
