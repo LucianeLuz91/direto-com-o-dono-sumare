@@ -10,6 +10,7 @@ const supabase = createClient(
 );
 
 const BUCKET_VERIFICACAO = 'documentos';
+const BUCKET_ANUNCIOS = 'fotos-anuncios';
 
 const CIDADES_DISPONIVEIS = [
   'Sumaré',
@@ -185,6 +186,8 @@ export default function PainelPage() {
   const [bairro, setBairro] = useState('');
   const [preco, setPreco] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  const [arquivoAnuncio, setArquivoAnuncio] = useState(null);
+  const [previewAnuncio, setPreviewAnuncio] = useState('');
   const [imagemUrl, setImagemUrl] = useState('');
   const [descricao, setDescricao] = useState('');
   const [salvandoAnuncio, setSalvandoAnuncio] = useState(false);
@@ -309,18 +312,21 @@ export default function PainelPage() {
     if (tipo === 'documento') {
       setArquivoDocumento(file);
       setPreviewDocumento(urlTemporaria);
-    } else {
+    } else if (tipo === 'selfie') {
       setArquivoSelfie(file);
       setPreviewSelfie(urlTemporaria);
+    } else if (tipo === 'anuncio') {
+      setArquivoAnuncio(file);
+      setPreviewAnuncio(urlTemporaria);
     }
   }
 
-  async function enviarArquivoParaStorage(file, prefixo) {
+  async function enviarArquivoParaStorage(file, prefixo, bucket = BUCKET_VERIFICACAO) {
     const extensao = (file.name.split('.').pop() || 'jpg').toLowerCase();
     const caminho = `${userId}/${prefixo}-${Date.now()}.${extensao}`;
 
     const { error: uploadError } = await supabase.storage
-      .from(BUCKET_VERIFICACAO)
+      .from(bucket)
       .upload(caminho, file, {
         cacheControl: '3600',
         upsert: true,
@@ -329,6 +335,11 @@ export default function PainelPage() {
 
     if (uploadError) {
       throw new Error(uploadError.message);
+    }
+
+    if (bucket === BUCKET_ANUNCIOS) {
+      const { data: pub } = supabase.storage.from(bucket).getPublicUrl(caminho);
+      return pub?.publicUrl || caminho;
     }
 
     return caminho;
@@ -438,6 +449,16 @@ export default function PainelPage() {
 
     setSalvandoAnuncio(true);
     try {
+      let urlFinalImagem = imagemUrl.trim();
+
+      if (arquivoAnuncio) {
+        urlFinalImagem = await enviarArquivoParaStorage(
+          arquivoAnuncio,
+          'anuncio',
+          BUCKET_ANUNCIOS
+        );
+      }
+
       const temDestaque =
         perfil.plano === 'recomendado' || perfil.plano === 'premium';
 
@@ -450,7 +471,7 @@ export default function PainelPage() {
           bairro,
           preco: Number(preco) || 0,
           whatsapp,
-          imagem_url: imagemUrl,
+          imagem_url: urlFinalImagem,
           descricao,
           destaque: temDestaque,
           status: 'ativo',
@@ -466,10 +487,16 @@ export default function PainelPage() {
       setCidade('Sumaré');
       setBairro('');
       setPreco('');
+      setArquivoAnuncio(null);
+      setPreviewAnuncio('');
       setImagemUrl('');
       setDescricao('');
       setMsgAnuncio('Anúncio publicado com sucesso!');
       await carregarDados();
+    } catch (err) {
+      setMsgAnuncio(
+        'Erro ao enviar foto do anúncio: ' + (err?.message || 'tente novamente')
+      );
     } finally {
       setSalvandoAnuncio(false);
     }
@@ -1094,15 +1121,82 @@ export default function PainelPage() {
             />
           </div>
 
-          <div>
-            <label style={ESTILO_LABEL}>Fotografia Principal (URL)</label>
-            <input
-              type="url"
-              value={imagemUrl}
-              onChange={(e) => setImagemUrl(e.target.value)}
-              placeholder="https://..."
-              style={ESTILO_INPUT}
-            />
+          {/* Foto do imóvel ou veículo */}
+          <div
+            style={{
+              borderRadius: '18px',
+              border: '1px dashed #cbd5e1',
+              backgroundColor: '#f8fafc',
+              padding: '14px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}
+          >
+            <label style={{ ...ESTILO_LABEL, marginBottom: 0 }}>
+              Fotografia Principal do Imóvel ou Veículo
+            </label>
+            <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
+              Envie uma foto da galeria ou tire a foto na hora.
+            </p>
+
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <label
+                style={{
+                  ...estiloBotao({ bg: '#ffffff', color: '#111827', border: '1px solid #d1d5db', full: false }),
+                  padding: '9px 12px',
+                  fontSize: '12px',
+                  flex: 1,
+                }}
+              >
+                📁 Adicionar arquivo
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => selecionarArquivoFoto(e, 'anuncio')}
+                  style={{ display: 'none' }}
+                />
+              </label>
+
+              <label
+                style={{
+                  ...estiloBotao({ bg: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0', full: false }),
+                  padding: '9px 12px',
+                  fontSize: '12px',
+                  flex: 1,
+                }}
+              >
+                📷 Tirar foto
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={(e) => selecionarArquivoFoto(e, 'anuncio')}
+                  style={{ display: 'none' }}
+                />
+              </label>
+            </div>
+
+            {arquivoAnuncio && (
+              <p style={{ margin: 0, fontSize: '12px', fontWeight: 600, color: '#059669' }}>
+                Selecionado: {arquivoAnuncio.name}
+              </p>
+            )}
+
+            {previewAnuncio && (
+              <img
+                src={previewAnuncio}
+                alt="Prévia da foto do anúncio"
+                onError={() => setPreviewAnuncio('')}
+                style={{
+                  width: '100%',
+                  maxHeight: '180px',
+                  objectFit: 'cover',
+                  borderRadius: '12px',
+                  border: '1px solid #e2e8f0',
+                }}
+              />
+            )}
           </div>
 
           <div>
