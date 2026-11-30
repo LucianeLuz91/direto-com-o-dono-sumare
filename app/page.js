@@ -15,6 +15,45 @@ function getSupabase() {
   return createClient(supabaseUrl, supabaseAnonKey);
 }
 
+function formatarPreco(valor) {
+  if (valor === null || valor === undefined || valor === '') {
+    return 'Sob consulta';
+  }
+
+  if (typeof valor === 'number') {
+    return valor.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    });
+  }
+
+  const texto = String(valor).trim();
+  if (texto.startsWith('R$')) {
+    return texto;
+  }
+
+  const numeroLimpo = Number(texto.replace(/[^\d.,]/g, '').replace(',', '.'));
+  if (!Number.isNaN(numeroLimpo) && numeroLimpo > 0) {
+    return numeroLimpo.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    });
+  }
+
+  return texto;
+}
+
+function formatarWhatsapp(numeroRaw) {
+  const digitos = String(numeroRaw || '').replace(/\D/g, '');
+  if (!digitos) {
+    return '5519999999999';
+  }
+  if (digitos.startsWith('55') && digitos.length >= 12) {
+    return digitos;
+  }
+  return `55${digitos}`;
+}
+
 // Componente de Ilustração de Orquídea em traço artístico (rascunho colorido)
 function OrquideaSketch({ color = '#9333ea', accent = '#f59e0b', style = {}, size = 140 }) {
   return (
@@ -93,6 +132,7 @@ function OrquideaSketch({ color = '#9333ea', accent = '#f59e0b', style = {}, siz
 
 export default function Home() {
   const [anuncios, setAnuncios] = useState([]);
+  const [negociosFechados, setNegociosFechados] = useState(0);
   const [carregando, setCarregando] = useState(true);
   const [erroConfig, setErroConfig] = useState(false);
   const [buscaBairro, setBuscaBairro] = useState('');
@@ -111,27 +151,41 @@ export default function Home() {
     }
 
     const { data, error } = await supabase
-      .from('anuncio')
+      .from('anuncios')
       .select('*')
+      .eq('status', 'ativo')
       .order('destaque', { ascending: false })
       .order('created_at', { ascending: false });
 
     if (!error && data) {
       setAnuncios(data);
     }
+
+    const { count } = await supabase
+      .from('anuncio')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'concluido')
+      .eq('fechado_pelo_site', true);
+
+    if (typeof count === 'number') {
+      setNegociosFechados(count);
+    }
+
     setCarregando(false);
   }
 
   const anunciosFiltrados = anuncios.filter((item) => {
+    const cat = String(item.categoria || '').toLowerCase();
     const bateCategoria =
       filtroCategoria === 'Todos' ||
-      (filtroCategoria === 'Imóveis' && item.categoria === 'Imóvel') ||
-      (filtroCategoria === 'Veículos' && item.categoria === 'Veículo');
+      (filtroCategoria === 'Imóveis' && (cat === 'imóvel' || cat === 'imovel' || cat === 'imóveis' || cat === 'imoveis')) ||
+      (filtroCategoria === 'Veículos' && (cat === 'veículo' || cat === 'veiculo' || cat === 'veículos' || cat === 'veiculos'));
 
+    const termo = buscaBairro.trim().toLowerCase();
     const bateBairro =
-      !buscaBairro.trim() ||
-      (item.bairro && item.bairro.toLowerCase().includes(buscaBairro.toLowerCase())) ||
-      (item.titulo && item.titulo.toLowerCase().includes(buscaBairro.toLowerCase()));
+      !termo ||
+      (item.bairro && item.bairro.toLowerCase().includes(termo)) ||
+      (item.titulo && item.titulo.toLowerCase().includes(termo));
 
     return bateCategoria && bateBairro;
   });
@@ -365,7 +419,7 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Selos de Confiança */}
+          {/* Selos de Confiança e Prova Social */}
           <div
             style={{
               display: 'flex',
@@ -386,6 +440,11 @@ export default function Home() {
             <span style={{ backgroundColor: 'rgba(255,255,255,0.8)', padding: '6px 14px', borderRadius: '999px', border: '1px solid #e2e8f0' }}>
               🌸 Exclusivo para Sumaré e região
             </span>
+            {negociosFechados > 0 && (
+              <span style={{ backgroundColor: '#ecfdf5', color: '#065f46', padding: '6px 14px', borderRadius: '999px', border: '1px solid #a7f3d0', fontWeight: '700' }}>
+                ✅ {negociosFechados} {negociosFechados === 1 ? 'negócio fechado' : 'negócios fechados'} direto pelo site
+              </span>
+            )}
           </div>
         </section>
 
@@ -489,135 +548,83 @@ export default function Home() {
                 gap: '22px',
               }}
             >
-              {anunciosFiltrados.map((item) => (
-                <article
-                  key={item.id}
-                  style={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: '20px',
-                    overflow: 'hidden',
-                    border: item.destaque
-                      ? '2px solid #f59e0b'
-                      : '1px solid rgba(226, 232, 240, 0.95)',
-                    boxShadow: '0 10px 25px rgba(15, 23, 42, 0.06)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                  }}
-                >
-                  <div style={{ position: 'relative', height: '200px', backgroundColor: '#e2e8f0' }}>
-                    <img
-                      src={
-                        item.imagem_url ||
-                        'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&q=80'
-                      }
-                      alt={item.titulo}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    />
-                    <span
-                      style={{
-                        position: 'absolute',
-                        top: '12px',
-                        left: '12px',
-                        backgroundColor: 'rgba(15, 23, 42, 0.82)',
-                        color: '#ffffff',
-                        fontSize: '12px',
-                        fontWeight: '700',
-                        padding: '5px 11px',
-                        borderRadius: '999px',
-                      }}
-                    >
-                      {item.categoria}
-                    </span>
-                    {item.destaque && (
+              {anunciosFiltrados.map((item) => {
+                const whatsappLimpo = formatarWhatsapp(item.whatsapp);
+                return (
+                  <article
+                    key={item.id}
+                    style={{
+                      backgroundColor: '#ffffff',
+                      borderRadius: '20px',
+                      overflow: 'hidden',
+                      border: item.destaque
+                        ? '2px solid #f59e0b'
+                        : '1px solid rgba(226, 232, 240, 0.95)',
+                      boxShadow: '0 10px 25px rgba(15, 23, 42, 0.06)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                    }}
+                  >
+                    <div style={{ position: 'relative', height: '200px', backgroundColor: '#e2e8f0' }}>
+                      <img
+                        src={
+                          item.imagem_url ||
+                          'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&q=80'
+                        }
+                        alt={item.titulo}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
                       <span
                         style={{
                           position: 'absolute',
                           top: '12px',
-                          right: '12px',
-                          backgroundColor: '#f59e0b',
-                          color: '#0f172a',
-                          fontSize: '11px',
-                          fontWeight: '800',
-                          padding: '5px 10px',
+                          left: '12px',
+                          backgroundColor: 'rgba(15, 23, 42, 0.82)',
+                          color: '#ffffff',
+                          fontSize: '12px',
+                          fontWeight: '700',
+                          padding: '5px 11px',
                           borderRadius: '999px',
                         }}
                       >
-                        ⭐ Destaque
+                        {item.categoria}
                       </span>
-                    )}
-                  </div>
-
-                  <div style={{ padding: '18px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                    <div style={{ fontSize: '12px', color: '#7e22ce', fontWeight: '700', marginBottom: '4px' }}>
-                      📍 {item.bairro || 'Sumaré/SP'}
+                      {item.destaque && (
+                        <span
+                          style={{
+                            position: 'absolute',
+                            top: '12px',
+                            right: '12px',
+                            backgroundColor: '#f59e0b',
+                            color: '#0f172a',
+                            fontSize: '11px',
+                            fontWeight: '800',
+                            padding: '5px 10px',
+                            borderRadius: '999px',
+                          }}
+                        >
+                          ⭐ Destaque
+                        </span>
+                      )}
                     </div>
-                    <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0f172a', margin: '0 0 8px' }}>
-                      {item.titulo}
-                    </h3>
-                    <div style={{ fontSize: '20px', fontWeight: '900', color: '#059669', marginBottom: '10px' }}>
-                      {item.preco}
-                    </div>
-                    <p
-                      style={{
-                        fontSize: '13px',
-                        color: '#475569',
-                        lineHeight: 1.5,
-                        marginBottom: '16px',
-                        flex: 1,
-                      }}
-                    >
-                      {item.descricao}
-                    </p>
 
-                    <a
-                      href={`https://wa.me/${item.whatsapp || '5519999999999'}?text=${encodeURIComponent(
-                        `Olá! Vi seu anúncio "${item.titulo}" no Direto com o Dono Sumaré e tenho interesse.`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        display: 'block',
-                        textAlign: 'center',
-                        textDecoration: 'none',
-                        background: 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)',
-                        color: '#ffffff',
-                        fontWeight: '700',
-                        fontSize: '14px',
-                        padding: '11px 16px',
-                        borderRadius: '12px',
-                        boxShadow: '0 4px 12px rgba(22, 163, 74, 0.25)',
-                      }}
-                    >
-                      💬 Falar Direto com o Dono
-                    </a>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-      </main>
-
-      {/* Rodapé Elegante */}
-      <footer
-        style={{
-          position: 'relative',
-          zIndex: 10,
-          backgroundColor: '#0f172a',
-          color: '#cbd5e1',
-          padding: '32px 20px',
-          textAlign: 'center',
-        }}
-      >
-        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-          <div style={{ fontWeight: '800', fontSize: '16px', color: '#ffffff', marginBottom: '6px' }}>
-            🌸 Direto com o Dono Sumaré
-          </div>
-          <p style={{ fontSize: '13px', color: '#94a3b8', margin: 0 }}>
-            Plataforma de classificados locais em Sumaré/SP — Cidade das Orquídeas. Negocie sempre diretamente com o proprietário.
-          </p>
-        </div>
-      </footer>
-    </div>
-  );
-}
+                    <div style={{ padding: '18px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                      <div style={{ fontSize: '12px', color: '#7e22ce', fontWeight: '700', marginBottom: '4px' }}>
+                        📍 {item.bairro || 'Sumaré/SP'}
+                      </div>
+                      <h3 style={{ fontSize: '17px', fontWeight: '800', color: '#0f172a', margin: '0 0 8px' }}>
+                        {item.titulo}
+                      </h3>
+                      <div style={{ fontSize: '20px', fontWeight: '900', color: '#059669', marginBottom: '10px' }}>
+                        {formatarPreco(item.preco)}
+                      </div>
+                      <p
+                        style={{
+                          fontSize: '13px',
+                          color: '#475569',
+                          lineHeight: 1.5,
+                          marginBottom: '16px',
+                          flex: 1,
+                        }}
+                      >
+                        {
