@@ -22,10 +22,28 @@ const CIDADES_DISPONIVEIS = [
   'Outras cidades da região',
 ];
 
-const FUNDO_ORQUIDEAS_ORIGINAL = {
+const FUNDO_ORQUIDEAS = {
   backgroundColor: '#f7f8fa',
   backgroundImage:
     "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560' viewBox='0 0 560 560'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M65 555 C90 410, 150 295, 215 175' stroke='%23c4b5fd' stroke-opacity='0.26' stroke-width='2'/%3E%3Cpath d='M130 355 C76 332, 70 272, 118 252 C150 276, 148 320, 130 355 Z' fill='%23f5d0fe' fill-opacity='0.24' stroke='%23d8b4fe' stroke-opacity='0.35' stroke-width='1.5'/%3E%3Cpath d='M155 305 C188 255, 245 258, 256 305 C228 335, 182 328, 155 305 Z' fill='%23e9d5ff' fill-opacity='0.22' stroke='%23c084fc' stroke-opacity='0.32' stroke-width='1.5'/%3E%3Cpath d='M195 220 C158 175, 178 122, 226 128 C252 162, 232 204, 195 220 Z' fill='%23fce7f3' fill-opacity='0.28' stroke='%23f472b6' stroke-opacity='0.32' stroke-width='1.5'/%3E%3Cpath d='M215 175 C262 140, 316 165, 304 214 C270 236, 232 214, 215 175 Z' fill='%23f5d0fe' fill-opacity='0.22' stroke='%23e879f9' stroke-opacity='0.3' stroke-width='1.5'/%3E%3Cpath d='M465 555 C440 420, 400 335, 355 250' stroke='%23c4b5fd' stroke-opacity='0.24' stroke-width='2'/%3E%3Cpath d='M410 365 C462 345, 480 290, 438 265 C402 282, 394 328, 410 365 Z' fill='%23ddd6fe' fill-opacity='0.2' stroke='%23c084fc' stroke-opacity='0.28' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E\")",
+};
+
+const ESTILO_CARTAO = {
+  backgroundColor: '#ffffff',
+  borderRadius: '28px',
+  border: '1px solid #eceef2',
+  boxShadow: '0 10px 30px rgba(15, 23, 42, 0.06)',
+};
+
+const ESTILO_INPUT = {
+  width: '100%',
+  borderRadius: '14px',
+  border: '1px solid #d1d5db',
+  backgroundColor: '#ffffff',
+  padding: '12px 16px',
+  fontSize: '14px',
+  color: '#111827',
+  boxSizing: 'border-box',
 };
 
 function rotuloVerificacao(status) {
@@ -33,24 +51,36 @@ function rotuloVerificacao(status) {
     case 'verificado':
       return {
         texto: 'Dono Verificado',
-        classe: 'bg-emerald-100 text-emerald-800',
+        corFundo: '#d1fae5',
+        corTexto: '#065f46',
       };
     case 'em_analise':
       return {
         texto: 'Em Análise',
-        classe: 'bg-amber-100 text-amber-800',
+        corFundo: '#fef3c7',
+        corTexto: '#92400e',
       };
     case 'recusado':
       return {
         texto: 'Recusado',
-        classe: 'bg-rose-100 text-rose-800',
+        corFundo: '#ffe4e6',
+        corTexto: '#be123c',
       };
     default:
       return {
         texto: 'Pendente',
-        classe: 'bg-slate-100 text-slate-700',
+        corFundo: '#f1f5f9',
+        corTexto: '#334155',
       };
   }
+}
+
+function formatarCpf(valor) {
+  const digitos = (valor || '').replace(/\D/g, '').slice(0, 11);
+  return digitos
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d)/, '$1.$2')
+    .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
 }
 
 export default function PainelPage() {
@@ -62,6 +92,7 @@ export default function PainelPage() {
     limite_anuncios: 1,
     nome: '',
     whatsapp: '',
+    cpf: '',
     status_verificacao: 'pendente',
     documento_url: '',
     selfie_url: '',
@@ -69,9 +100,10 @@ export default function PainelPage() {
   const [anuncios, setAnuncios] = useState([]);
   const [carregando, setCarregando] = useState(true);
 
-  // Verificação de identidade
+  // Identificação e verificação
   const [nomePerfil, setNomePerfil] = useState('');
   const [whatsappPerfil, setWhatsappPerfil] = useState('');
+  const [cpfIdentidade, setCpfIdentidade] = useState('');
   const [documentoUrl, setDocumentoUrl] = useState('');
   const [selfieUrl, setSelfieUrl] = useState('');
   const [salvandoIdentidade, setSalvandoIdentidade] = useState(false);
@@ -92,9 +124,10 @@ export default function PainelPage() {
   // Concluir negócio
   const [anuncioConcluindo, setAnuncioConcluindo] = useState(null);
 
-  // Pagamento Pix / Cartão
+  // Configuração e pagamento Pix / Cartão
   const [planoSelecionado, setPlanoSelecionado] = useState(null);
-  const [cpf, setCpf] = useState('');
+  const [cpfPagamento, setCpfPagamento] = useState('');
+  const [chavePixReferencia, setChavePixReferencia] = useState('');
   const [carregandoPix, setCarregandoPix] = useState(false);
   const [carregandoCartao, setCarregandoCartao] = useState(false);
   const [erroPix, setErroPix] = useState('');
@@ -116,7 +149,7 @@ export default function PainelPage() {
       let { data: dadosPerfil } = await supabase
         .from('perfis')
         .select(
-          'nome, whatsapp, plano, plano_expira_em, limite_anuncios, status_verificacao, documento_url, selfie_url'
+          'nome, whatsapp, cpf, plano, plano_expira_em, limite_anuncios, status_verificacao, documento_url, selfie_url'
         )
         .eq('id', user.id)
         .maybeSingle();
@@ -126,6 +159,7 @@ export default function PainelPage() {
           id: user.id,
           nome: user.user_metadata?.nome || user.user_metadata?.full_name || '',
           whatsapp: '',
+          cpf: '',
           plano: 'gratuito',
           limite_anuncios: 1,
           status_verificacao: 'pendente',
@@ -137,7 +171,7 @@ export default function PainelPage() {
           .from('perfis')
           .upsert(perfilInicial, { onConflict: 'id' })
           .select(
-            'nome, whatsapp, plano, plano_expira_em, limite_anuncios, status_verificacao, documento_url, selfie_url'
+            'nome, whatsapp, cpf, plano, plano_expira_em, limite_anuncios, status_verificacao, documento_url, selfie_url'
           )
           .maybeSingle();
 
@@ -148,12 +182,15 @@ export default function PainelPage() {
         dadosPerfil.plano_expira_em &&
         new Date(dadosPerfil.plano_expira_em) < new Date();
 
+      const cpfSalvo = formatarCpf(dadosPerfil.cpf || '');
+
       const perfilNormalizado = {
         plano: expirou ? 'gratuito' : dadosPerfil.plano || 'gratuito',
         plano_expira_em: dadosPerfil.plano_expira_em || null,
         limite_anuncios: expirou ? 1 : dadosPerfil.limite_anuncios || 1,
         nome: dadosPerfil.nome || '',
         whatsapp: dadosPerfil.whatsapp || '',
+        cpf: cpfSalvo,
         status_verificacao: dadosPerfil.status_verificacao || 'pendente',
         documento_url: dadosPerfil.documento_url || '',
         selfie_url: dadosPerfil.selfie_url || '',
@@ -162,6 +199,8 @@ export default function PainelPage() {
       setPerfil(perfilNormalizado);
       setNomePerfil(perfilNormalizado.nome);
       setWhatsappPerfil(perfilNormalizado.whatsapp);
+      setCpfIdentidade(cpfSalvo);
+      setCpfPagamento((atual) => atual || cpfSalvo);
       setDocumentoUrl(perfilNormalizado.documento_url);
       setSelfieUrl(perfilNormalizado.selfie_url);
 
@@ -197,6 +236,17 @@ export default function PainelPage() {
     setMsgIdentidade('');
     const docLimpo = documentoUrl.trim();
     const selfieLimpa = selfieUrl.trim();
+    const cpfLimpo = cpfIdentidade.replace(/\D/g, '');
+
+    if (!nomePerfil.trim()) {
+      setMsgIdentidade('Informe o seu nome completo para identificação.');
+      return;
+    }
+
+    if (cpfLimpo && cpfLimpo.length !== 11) {
+      setMsgIdentidade('O CPF deve conter 11 dígitos.');
+      return;
+    }
 
     if (!docLimpo && !selfieLimpa) {
       setMsgIdentidade(
@@ -210,24 +260,33 @@ export default function PainelPage() {
       const proximoStatus =
         perfil.status_verificacao === 'verificado' ? 'verificado' : 'em_analise';
 
-      const { error } = await supabase.from('perfis').upsert(
-        {
-          id: userId,
-          nome: nomePerfil.trim(),
-          whatsapp: whatsappPerfil.trim(),
-          documento_url: docLimpo,
-          selfie_url: selfieLimpa,
-          status_verificacao: proximoStatus,
-        },
-        { onConflict: 'id' }
-      );
+      const payloadPerfil = {
+        id: userId,
+        nome: nomePerfil.trim(),
+        whatsapp: whatsappPerfil.trim(),
+        documento_url: docLimpo,
+        selfie_url: selfieLimpa,
+        status_verificacao: proximoStatus,
+      };
+
+      if (cpfLimpo) {
+        payloadPerfil.cpf = cpfLimpo;
+      }
+
+      const { error } = await supabase
+        .from('perfis')
+        .upsert(payloadPerfil, { onConflict: 'id' });
 
       if (error) {
         setMsgIdentidade('Erro ao salvar: ' + error.message);
         return;
       }
 
-      setMsgIdentidade('Documento e dados salvos com sucesso!');
+      if (cpfLimpo) {
+        setCpfPagamento(formatarCpf(cpfLimpo));
+      }
+
+      setMsgIdentidade('Identificação e documento salvos com sucesso!');
       await carregarDados();
     } finally {
       setSalvandoIdentidade(false);
@@ -311,6 +370,16 @@ export default function PainelPage() {
 
   async function gerarPagamentoPix(planoId) {
     if (!userId) return;
+
+    const cpfNumerico = (cpfPagamento || cpfIdentidade || '').replace(
+      /\D/g,
+      ''
+    );
+    if (cpfNumerico.length !== 11) {
+      setErroPix('Informe um CPF válido com 11 dígitos para gerar o Pix.');
+      return;
+    }
+
     setPlanoSelecionado(planoId);
     setErroPix('');
     setDadosPix(null);
@@ -325,7 +394,8 @@ export default function PainelPage() {
           planoId,
           userId,
           userEmail,
-          cpf,
+          cpf: cpfNumerico,
+          chavePix: chavePixReferencia.trim() || undefined,
           nome: nomePerfil || perfil.nome,
         }),
       });
@@ -380,9 +450,12 @@ export default function PainelPage() {
     return (
       <div
         className="min-h-screen flex items-center justify-center p-6 text-[#374151]"
-        style={FUNDO_ORQUIDEAS_ORIGINAL}
+        style={FUNDO_ORQUIDEAS}
       >
-        <div className="rounded-[28px] bg-white px-6 py-4 shadow-[0_8px_30px_rgba(15,23,42,0.05)] border border-[#eceef2] text-[14px] font-medium">
+        <div
+          className="px-6 py-4 text-[14px] font-medium"
+          style={ESTILO_CARTAO}
+        >
           Carregando painel...
         </div>
       </div>
@@ -393,15 +466,18 @@ export default function PainelPage() {
     return (
       <div
         className="min-h-screen flex items-center justify-center p-6 text-[#111827]"
-        style={FUNDO_ORQUIDEAS_ORIGINAL}
+        style={FUNDO_ORQUIDEAS}
       >
-        <div className="max-w-[400px] w-full rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] border border-[#eceef2] space-y-4 text-center">
+        <div
+          className="max-w-[400px] w-full p-6 space-y-4 text-center"
+          style={ESTILO_CARTAO}
+        >
           <p className="text-[16px] font-bold text-[#111827]">
             Você precisa estar logado para acessar o painel.
           </p>
           <Link
             href="/entrar"
-            className="inline-block w-full rounded-[14px] bg-[#7c3aed] px-5 py-3 text-[14px] font-semibold text-white"
+            className="inline-block w-full rounded-[14px] bg-[#7c3aed] px-5 py-3 text-[14px] font-semibold text-white no-underline"
           >
             Ir para entrar
           </Link>
@@ -413,12 +489,18 @@ export default function PainelPage() {
   return (
     <div
       className="min-h-screen text-[#111827] flex flex-col"
-      style={FUNDO_ORQUIDEAS_ORIGINAL}
+      style={FUNDO_ORQUIDEAS}
     >
       <header className="bg-white/95 border-b border-[#e5e7eb]">
         <div className="max-w-[430px] mx-auto px-4 py-4 space-y-3">
           <div className="flex items-center gap-3">
-            <div className="h-11 w-11 rounded-[14px] bg-gradient-to-br from-[#10b981] via-[#14b8a6] to-[#7c3aed] text-white font-bold text-[15px] flex items-center justify-center shrink-0">
+            <div
+              className="h-11 w-11 rounded-[14px] text-white font-bold text-[15px] flex items-center justify-center shrink-0"
+              style={{
+                background:
+                  'linear-gradient(135deg, #10b981 0%, #14b8a6 50%, #7c3aed 100%)',
+              }}
+            >
               DD
             </div>
             <div>
@@ -434,14 +516,14 @@ export default function PainelPage() {
           <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="rounded-[12px] bg-[#ecfdf5] text-[#059669] px-3.5 py-2 text-[13px] font-semibold"
+              className="rounded-[12px] bg-[#ecfdf5] text-[#059669] px-3.5 py-2 text-[13px] font-semibold no-underline"
             >
               ← Vitrine
             </Link>
             <button
               type="button"
               onClick={encerrarSessao}
-              className="rounded-[12px] bg-[#fff1f2] text-[#e11d48] px-3.5 py-2 text-[13px] font-semibold"
+              className="rounded-[12px] bg-[#fff1f2] text-[#e11d48] px-3.5 py-2 text-[13px] font-semibold border-0 cursor-pointer"
             >
               Terminar sessão
             </button>
@@ -450,32 +532,42 @@ export default function PainelPage() {
       </header>
 
       <main className="flex-1 max-w-[430px] w-full mx-auto px-4 py-5 space-y-4">
+        {/* Identificação e Verificação */}
         <form
           onSubmit={salvarIdentidade}
-          className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border border-[#f0f1f5] space-y-4"
+          className="p-6 space-y-4"
+          style={ESTILO_CARTAO}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-2">
-              <span className="text-[20px] leading-none mt-0.5" aria-hidden="true">
+              <span
+                className="text-[20px] leading-none mt-0.5"
+                aria-hidden="true"
+              >
                 🛡️
               </span>
               <h2 className="text-[20px] font-bold text-[#111827] leading-[1.2] tracking-[-0.01em]">
-                Verificação de Identidade
+                Identificação e Verificação
               </h2>
             </div>
             <span
-              className={`rounded-full px-3.5 py-1 text-[12px] font-medium shrink-0 ${badgeIdentidade.classe}`}
+              className="rounded-full px-3.5 py-1 text-[12px] font-semibold shrink-0"
+              style={{
+                backgroundColor: badgeIdentidade.corFundo,
+                color: badgeIdentidade.corTexto,
+              }}
             >
               {badgeIdentidade.texto}
             </span>
           </div>
 
           <p className="text-[14px] text-[#4b5563] leading-[1.55]">
-            Envie seus dados e links de documento/selfie para ganhar o selo{' '}
+            Preencha sua identificação, CPF e links de documento/selfie para
+            ganhar o selo{' '}
             <strong className="font-semibold text-[#111827]">
               Dono Verificado
             </strong>{' '}
-            e passar mais confiança em negociações diretas no WhatsApp.
+            e transmitir mais confiança no WhatsApp.
           </p>
 
           <div className="space-y-3">
@@ -488,7 +580,25 @@ export default function PainelPage() {
                 value={nomePerfil}
                 onChange={(e) => setNomePerfil(e.target.value)}
                 placeholder="Seu nome completo"
-                className="w-full rounded-[14px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] text-[#111827] placeholder:text-[#9ca3af] focus:border-[#7c3aed] focus:outline-none"
+                style={ESTILO_INPUT}
+              />
+            </div>
+
+            <div>
+              <label className="block text-[13px] font-semibold text-[#1f2937] mb-1.5">
+                CPF do titular
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={cpfIdentidade}
+                onChange={(e) => {
+                  const formatado = formatarCpf(e.target.value);
+                  setCpfIdentidade(formatado);
+                  setCpfPagamento(formatado);
+                }}
+                placeholder="000.000.000-00"
+                style={ESTILO_INPUT}
               />
             </div>
 
@@ -501,7 +611,7 @@ export default function PainelPage() {
                 value={whatsappPerfil}
                 onChange={(e) => setWhatsappPerfil(e.target.value)}
                 placeholder="19995819397"
-                className="w-full rounded-[14px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] text-[#111827] placeholder:text-[#9ca3af] focus:border-[#7c3aed] focus:outline-none"
+                style={ESTILO_INPUT}
               />
             </div>
 
@@ -514,7 +624,7 @@ export default function PainelPage() {
                 value={documentoUrl}
                 onChange={(e) => setDocumentoUrl(e.target.value)}
                 placeholder="https://..."
-                className="w-full rounded-[14px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] text-[#111827] placeholder:text-[#9ca3af] focus:border-[#7c3aed] focus:outline-none"
+                style={ESTILO_INPUT}
               />
             </div>
 
@@ -527,7 +637,7 @@ export default function PainelPage() {
                 value={selfieUrl}
                 onChange={(e) => setSelfieUrl(e.target.value)}
                 placeholder="https://..."
-                className="w-full rounded-[14px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] text-[#111827] placeholder:text-[#9ca3af] focus:border-[#7c3aed] focus:outline-none"
+                style={ESTILO_INPUT}
               />
             </div>
           </div>
@@ -535,9 +645,11 @@ export default function PainelPage() {
           <button
             type="submit"
             disabled={salvandoIdentidade}
-            className="w-full rounded-[14px] bg-[#141720] hover:bg-[#1f2433] py-3.5 px-4 text-[14px] font-semibold text-white disabled:opacity-50"
+            className="w-full rounded-[14px] bg-[#141720] hover:bg-[#1f2433] py-3.5 px-4 text-[14px] font-semibold text-white disabled:opacity-50 border-0 cursor-pointer"
           >
-            {salvandoIdentidade ? 'Enviando...' : 'Enviar Documento'}
+            {salvandoIdentidade
+              ? 'Salvando identificação...'
+              : 'Salvar Identificação e Documento'}
           </button>
 
           {msgIdentidade && (
@@ -547,7 +659,8 @@ export default function PainelPage() {
           )}
         </form>
 
-        <section className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border border-[#f0f1f5] space-y-3.5">
+        {/* Seu Plano Atual */}
+        <section className="p-6 space-y-3.5" style={ESTILO_CARTAO}>
           <div className="flex items-center gap-2">
             <span className="text-[18px] leading-none" aria-hidden="true">
               💎
@@ -582,15 +695,17 @@ export default function PainelPage() {
 
           <a
             href="#planos-section"
-            className="block w-full text-center rounded-[14px] bg-[#7c3aed] hover:bg-[#6d28d9] py-3.5 px-4 text-[14px] font-semibold text-white leading-[1.35]"
+            className="block w-full text-center rounded-[14px] bg-[#7c3aed] hover:bg-[#6d28d9] py-3.5 px-4 text-[14px] font-semibold text-white leading-[1.35] no-underline"
           >
             Ver Planos Grátis, Recomendado e Premium
           </a>
         </section>
 
+        {/* Publicar Novo Anúncio */}
         <form
           onSubmit={publicarAnuncio}
-          className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border border-[#f0f1f5] space-y-4"
+          className="p-6 space-y-4"
+          style={ESTILO_CARTAO}
         >
           <h2 className="text-[19px] font-bold text-[#111827] leading-[1.25]">
             Publicar Novo Anúncio
@@ -606,7 +721,7 @@ export default function PainelPage() {
               value={titulo}
               onChange={(e) => setTitulo(e.target.value)}
               placeholder="Ex: Casa 3 dormitórios no Nova Veneza"
-              className="w-full rounded-[14px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] text-[#111827] placeholder:text-[#9ca3af] focus:border-[#10b981] focus:outline-none"
+              style={ESTILO_INPUT}
             />
           </div>
 
@@ -617,7 +732,7 @@ export default function PainelPage() {
             <select
               value={categoria}
               onChange={(e) => setCategoria(e.target.value)}
-              className="w-full rounded-[14px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] text-[#111827] focus:border-[#10b981] focus:outline-none"
+              style={ESTILO_INPUT}
             >
               <option value="Imóveis">Imóvel</option>
               <option value="Veículos">Veículo</option>
@@ -631,7 +746,7 @@ export default function PainelPage() {
             <select
               value={cidade}
               onChange={(e) => setCidade(e.target.value)}
-              className="w-full rounded-[14px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] text-[#111827] focus:border-[#10b981] focus:outline-none"
+              style={ESTILO_INPUT}
             >
               {CIDADES_DISPONIVEIS.map((nomeCidade) => (
                 <option key={nomeCidade} value={nomeCidade}>
@@ -651,7 +766,7 @@ export default function PainelPage() {
               value={bairro}
               onChange={(e) => setBairro(e.target.value)}
               placeholder="Ex: Centro, Matão, Nova Veneza"
-              className="w-full rounded-[14px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] text-[#111827] placeholder:text-[#9ca3af] focus:border-[#10b981] focus:outline-none"
+              style={ESTILO_INPUT}
             />
           </div>
 
@@ -665,8 +780,8 @@ export default function PainelPage() {
               step="0.01"
               value={preco}
               onChange={(e) => setPreco(e.target.value)}
-              placeholder="Ex: R$ 350.000 ou R$ 68.000"
-              className="w-full rounded-[14px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] text-[#111827] placeholder:text-[#9ca3af] focus:border-[#10b981] focus:outline-none"
+              placeholder="Ex: 350000"
+              style={ESTILO_INPUT}
             />
           </div>
 
@@ -680,7 +795,7 @@ export default function PainelPage() {
               value={whatsapp}
               onChange={(e) => setWhatsapp(e.target.value)}
               placeholder="19995819397"
-              className="w-full rounded-[14px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] text-[#111827] placeholder:text-[#9ca3af] focus:border-[#10b981] focus:outline-none"
+              style={ESTILO_INPUT}
             />
           </div>
 
@@ -693,7 +808,7 @@ export default function PainelPage() {
               value={imagemUrl}
               onChange={(e) => setImagemUrl(e.target.value)}
               placeholder="https://..."
-              className="w-full rounded-[14px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] text-[#111827] placeholder:text-[#9ca3af] focus:border-[#10b981] focus:outline-none"
+              style={ESTILO_INPUT}
             />
           </div>
 
@@ -707,14 +822,14 @@ export default function PainelPage() {
               value={descricao}
               onChange={(e) => setDescricao(e.target.value)}
               placeholder="Descreva os detalhes do imóvel ou veículo, estado de conservação, documentação..."
-              className="w-full rounded-[14px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] text-[#111827] placeholder:text-[#9ca3af] focus:border-[#10b981] focus:outline-none"
+              style={ESTILO_INPUT}
             />
           </div>
 
           <button
             type="submit"
             disabled={salvandoAnuncio || vagasDisponiveis <= 0}
-            className="w-full rounded-[14px] bg-[#059669] hover:bg-[#047857] py-3.5 px-4 text-[14px] font-semibold text-white disabled:opacity-50"
+            className="w-full rounded-[14px] bg-[#059669] hover:bg-[#047857] py-3.5 px-4 text-[14px] font-semibold text-white disabled:opacity-50 border-0 cursor-pointer"
           >
             {salvandoAnuncio ? 'Publicando...' : 'Publicar Anúncio Agora'}
           </button>
@@ -726,7 +841,8 @@ export default function PainelPage() {
           )}
         </form>
 
-        <section className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border border-[#f0f1f5] space-y-3.5">
+        {/* Os Meus Anúncios */}
+        <section className="p-6 space-y-3.5" style={ESTILO_CARTAO}>
           <h2 className="text-[18px] font-bold text-[#111827] leading-[1.25]">
             Os Meus Anúncios ({anuncios.length})
           </h2>
@@ -750,7 +866,7 @@ export default function PainelPage() {
                       {item.titulo}
                     </p>
                     <p className="text-[12px] text-[#6b7280] mt-0.5">
-                      {item.bairro || item.cidade || 'Sumaré'} ·{' '}
+                      {item.bairro || item.cidade || 'Sumaré'} · R${' '}
                       {Number(item.preco || 0).toLocaleString('pt-BR', {
                         minimumFractionDigits: 2,
                       })}{' '}
@@ -763,7 +879,7 @@ export default function PainelPage() {
                       <button
                         type="button"
                         onClick={() => setAnuncioConcluindo(item)}
-                        className="rounded-[10px] bg-[#ecfdf5] text-[#059669] px-3 py-1.5 text-[12px] font-semibold"
+                        className="rounded-[10px] bg-[#ecfdf5] text-[#059669] px-3 py-1.5 text-[12px] font-semibold border-0 cursor-pointer"
                       >
                         Concluir
                       </button>
@@ -771,7 +887,7 @@ export default function PainelPage() {
                     <button
                       type="button"
                       onClick={() => excluirOuEncerrar(item)}
-                      className="rounded-[10px] bg-[#ffe4e6] hover:bg-[#fecdd3] text-[#e11d48] px-3 py-1.5 text-[12px] font-semibold"
+                      className="rounded-[10px] bg-[#ffe4e6] hover:bg-[#fecdd3] text-[#e11d48] px-3 py-1.5 text-[12px] font-semibold border-0 cursor-pointer"
                     >
                       Excluir
                     </button>
@@ -790,21 +906,21 @@ export default function PainelPage() {
                 <button
                   type="button"
                   onClick={() => finalizarNegocio(true)}
-                  className="rounded-[10px] bg-[#059669] px-3 py-1.5 text-[12px] font-semibold text-white"
+                  className="rounded-[10px] bg-[#059669] px-3 py-1.5 text-[12px] font-semibold text-white border-0 cursor-pointer"
                 >
                   Sim, pelo site
                 </button>
                 <button
                   type="button"
                   onClick={() => finalizarNegocio(false)}
-                  className="rounded-[10px] bg-[#374151] px-3 py-1.5 text-[12px] font-semibold text-white"
+                  className="rounded-[10px] bg-[#374151] px-3 py-1.5 text-[12px] font-semibold text-white border-0 cursor-pointer"
                 >
                   Por fora
                 </button>
                 <button
                   type="button"
                   onClick={() => setAnuncioConcluindo(null)}
-                  className="rounded-[10px] bg-white border border-[#d1d5db] px-3 py-1.5 text-[12px] font-medium text-[#374151]"
+                  className="rounded-[10px] bg-white border border-[#d1d5db] px-3 py-1.5 text-[12px] font-medium text-[#374151] cursor-pointer"
                 >
                   Cancelar
                 </button>
@@ -813,9 +929,13 @@ export default function PainelPage() {
           )}
         </section>
 
+        {/* Planos e Configuração de Pix + CPF */}
         <section id="planos-section" className="space-y-4 pt-2">
           <div className="text-center space-y-2 px-1">
-            <span className="inline-block rounded-full bg-white border border-[#f1f3f7] px-3.5 py-1 text-[12px] font-medium text-[#6d28d9] shadow-2xs">
+            <span
+              className="inline-block rounded-full bg-white border border-[#f1f3f7] px-3.5 py-1 text-[12px] font-medium text-[#6d28d9]"
+              style={{ boxShadow: '0 4px 12px rgba(15, 23, 42, 0.04)' }}
+            >
               🌸 Planos transparentes para Sumaré
             </span>
             <h2 className="text-[22px] font-bold text-[#111827] leading-[1.25]">
@@ -828,20 +948,47 @@ export default function PainelPage() {
             </p>
           </div>
 
-          <div className="rounded-[28px] bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border border-[#f0f1f5] space-y-2">
-            <label className="block text-[13px] font-semibold text-[#1f2937]">
-              CPF do pagador (11 dígitos para Pix)
-            </label>
-            <input
-              type="text"
-              value={cpf}
-              onChange={(e) => setCpf(e.target.value)}
-              placeholder="000.000.000-00"
-              className="w-full rounded-[14px] border border-[#d1d5db] bg-white px-4 py-3 text-[14px] text-[#111827] placeholder:text-[#9ca3af] focus:border-[#7c3aed] focus:outline-none"
-            />
+          {/* Cartão de Configuração de CPF e Pix */}
+          <div className="p-6 space-y-3.5" style={ESTILO_CARTAO}>
+            <div className="flex items-center gap-2">
+              <span className="text-[18px] leading-none" aria-hidden="true">
+                ⚡
+              </span>
+              <h3 className="text-[18px] font-bold text-[#111827]">
+                Configuração do Pix e CPF
+              </h3>
+            </div>
+
+            <div>
+              <label className="block text-[13px] font-semibold text-[#1f2937] mb-1.5">
+                CPF do pagador (11 dígitos para Pix)
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={cpfPagamento}
+                onChange={(e) => setCpfPagamento(formatarCpf(e.target.value))}
+                placeholder="000.000.000-00"
+                style={ESTILO_INPUT}
+              />
+            </div>
+
+            <div>
+              <label className="block text-[13px] font-semibold text-[#1f2937] mb-1.5">
+                Chave Pix / identificação de referência (opcional)
+              </label>
+              <input
+                type="text"
+                value={chavePixReferencia}
+                onChange={(e) => setChavePixReferencia(e.target.value)}
+                placeholder="Ex: CPF, e-mail ou celular para recibo"
+                style={ESTILO_INPUT}
+              />
+            </div>
           </div>
 
-          <div className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border border-[#f0f1f5] space-y-3.5">
+          {/* Plano Grátis Limitado */}
+          <div className="p-6 space-y-3.5" style={ESTILO_CARTAO}>
             <div className="flex items-center justify-between">
               <h3 className="text-[18px] font-bold text-[#111827]">
                 Grátis Limitado
@@ -856,7 +1003,7 @@ export default function PainelPage() {
                 para começar
               </span>
             </p>
-            <ul className="text-[13px] text-[#4b5563] space-y-2 leading-[1.45]">
+            <ul className="text-[13px] text-[#4b5563] space-y-2 leading-[1.45] list-none p-0 m-0">
               <li>✓ Até 1 anúncio ativo (imóvel ou veículo)</li>
               <li>✓ Contato direto no WhatsApp sem comissão</li>
               <li>✓ Presença na vitrine de Sumaré/SP</li>
@@ -866,7 +1013,14 @@ export default function PainelPage() {
             </div>
           </div>
 
-          <div className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border-2 border-[#7c3aed] space-y-3.5">
+          {/* Plano Recomendado */}
+          <div
+            className="p-6 space-y-3.5"
+            style={{
+              ...ESTILO_CARTAO,
+              border: '2px solid #7c3aed',
+            }}
+          >
             <div className="flex items-center justify-between">
               <h3 className="text-[18px] font-bold text-[#111827]">
                 Recomendado
@@ -881,7 +1035,7 @@ export default function PainelPage() {
                 / 30 dias
               </span>
             </p>
-            <ul className="text-[13px] text-[#4b5563] space-y-2 leading-[1.45]">
+            <ul className="text-[13px] text-[#4b5563] space-y-2 leading-[1.45] list-none p-0 m-0">
               <li>✓ Até 3 anúncios ativos simultâneos por 30 dias</li>
               <li>✓ Selo Destaque na vitrine principal</li>
               <li>✓ Troca livre de anúncios sem comissão</li>
@@ -891,24 +1045,31 @@ export default function PainelPage() {
                 type="button"
                 disabled={carregandoPix || carregandoCartao}
                 onClick={() => gerarPagamentoPix('recomendado')}
-                className="flex-1 rounded-[14px] bg-[#7c3aed] hover:bg-[#6d28d9] py-3.5 px-3 text-[13px] font-semibold text-white disabled:opacity-50"
+                className="flex-1 rounded-[14px] bg-[#7c3aed] hover:bg-[#6d28d9] py-3.5 px-3 text-[13px] font-semibold text-white disabled:opacity-50 border-0 cursor-pointer"
               >
                 {carregandoPix && planoSelecionado === 'recomendado'
                   ? 'Gerando Pix...'
-                  : 'Escolher Recomendado'}
+                  : 'Pagar com Pix'}
               </button>
               <button
                 type="button"
                 disabled={carregandoPix || carregandoCartao}
                 onClick={() => pagarComCartao('recomendado')}
-                className="rounded-[14px] border border-[#ddd6fe] bg-[#faf5ff] px-3.5 py-3.5 text-[13px] font-semibold text-[#6d28d9] disabled:opacity-50"
+                className="rounded-[14px] border border-[#ddd6fe] bg-[#faf5ff] px-3.5 py-3.5 text-[13px] font-semibold text-[#6d28d9] disabled:opacity-50 cursor-pointer"
               >
                 Cartão
               </button>
             </div>
           </div>
 
-          <div className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border-2 border-[#f59e0b] space-y-3.5">
+          {/* Plano Premium Acessível */}
+          <div
+            className="p-6 space-y-3.5"
+            style={{
+              ...ESTILO_CARTAO,
+              border: '2px solid #f59e0b',
+            }}
+          >
             <div className="flex items-center justify-between">
               <h3 className="text-[18px] font-bold text-[#111827]">
                 Premium Acessível
@@ -923,7 +1084,7 @@ export default function PainelPage() {
                 / 30 dias
               </span>
             </p>
-            <ul className="text-[13px] text-[#4b5563] space-y-2 leading-[1.45]">
+            <ul className="text-[13px] text-[#4b5563] space-y-2 leading-[1.45] list-none p-0 m-0">
               <li>✓ Até 10 anúncios ativos simultâneos por 30 dias</li>
               <li>✓ Destaque em todas as buscas e categorias</li>
               <li>✓ Selo Dono Verificado em destaque</li>
@@ -933,17 +1094,17 @@ export default function PainelPage() {
                 type="button"
                 disabled={carregandoPix || carregandoCartao}
                 onClick={() => gerarPagamentoPix('premium')}
-                className="flex-1 rounded-[14px] bg-[#d97706] hover:bg-[#b45309] py-3.5 px-3 text-[13px] font-semibold text-white disabled:opacity-50"
+                className="flex-1 rounded-[14px] bg-[#d97706] hover:bg-[#b45309] py-3.5 px-3 text-[13px] font-semibold text-white disabled:opacity-50 border-0 cursor-pointer"
               >
                 {carregandoPix && planoSelecionado === 'premium'
                   ? 'Gerando Pix...'
-                  : 'Assinar Premium'}
+                  : 'Assinar com Pix'}
               </button>
               <button
                 type="button"
                 disabled={carregandoPix || carregandoCartao}
                 onClick={() => pagarComCartao('premium')}
-                className="rounded-[14px] border border-[#fde68a] bg-[#fffbeb] px-3.5 py-3.5 text-[13px] font-semibold text-[#b45309] disabled:opacity-50"
+                className="rounded-[14px] border border-[#fde68a] bg-[#fffbeb] px-3.5 py-3.5 text-[13px] font-semibold text-[#b45309] disabled:opacity-50 cursor-pointer"
               >
                 Cartão
               </button>
@@ -957,19 +1118,20 @@ export default function PainelPage() {
           )}
 
           {dadosPix && (
-            <div className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border border-[#e5e7eb] space-y-3">
+            <div className="p-6 space-y-3" style={ESTILO_CARTAO}>
               <p className="text-[15px] font-bold text-[#111827]">
                 Pix gerado para liberar os 30 dias
               </p>
               <p className="text-[13px] text-[#4b5563]">
-                Escaneie o QR Code ou copie o código abaixo para pagar no seu banco.
+                Escaneie o QR Code ou copie o código abaixo para pagar no seu
+                banco.
               </p>
 
               {dadosPix.qrCodeBase64 && (
                 <img
                   src={`data:image/png;base64,${dadosPix.qrCodeBase64}`}
                   alt="QR Code Pix"
-                  className="mx-auto h-44 w-44 rounded-[18px] border border-[#e5e7eb] bg-white p-2"
+                  className="mx-auto h-44 w-44 rounded-[18px] border border-[#e5e7eb] bg-white p-2 block"
                 />
               )}
 
@@ -979,12 +1141,16 @@ export default function PainelPage() {
                     readOnly
                     rows={3}
                     value={dadosPix.qrCode}
-                    className="w-full rounded-[14px] border border-[#d1d5db] bg-[#f9fafb] p-3 text-[12px] text-[#111827]"
+                    style={{
+                      ...ESTILO_INPUT,
+                      backgroundColor: '#f9fafb',
+                      fontSize: '12px',
+                    }}
                   />
                   <button
                     type="button"
                     onClick={copiarCodigoPix}
-                    className="w-full rounded-[14px] bg-[#059669] hover:bg-[#047857] py-3 text-[13px] font-semibold text-white"
+                    className="w-full rounded-[14px] bg-[#059669] hover:bg-[#047857] py-3 text-[13px] font-semibold text-white border-0 cursor-pointer"
                   >
                     {copiado ? 'Código Pix copiado!' : 'Copiar código Pix'}
                   </button>
