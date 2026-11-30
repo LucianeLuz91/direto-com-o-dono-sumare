@@ -1,14 +1,6 @@
-useEffect(() => {
-  async function carregarAnuncios() {
-    const { data, error } = await supabase
-      .from('anuncio')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if (!error) {
-      setAnuncios(data || []);
-    }
-  }
-
-  carregarAnuncios();
-}, []);
+{anunciosVisiveis.map((item) => (
+  <div key={item.id}>
+    <h3>{item.titulo}</h3>
+    <p>{item.bairro || item.cidade || 'Sumaré'}</p>
+  </div>
+))}
