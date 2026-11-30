@@ -415,6 +415,7 @@ export default function PainelPage() {
       className="min-h-screen text-[#111827] flex flex-col"
       style={FUNDO_ORQUIDEAS_ORIGINAL}
     >
+      {/* Topo idêntico às capturas */}
       <header className="bg-white/95 border-b border-[#e5e7eb]">
         <div className="max-w-[430px] mx-auto px-4 py-4 space-y-3">
           <div className="flex items-center gap-3">
@@ -450,6 +451,7 @@ export default function PainelPage() {
       </header>
 
       <main className="flex-1 max-w-[430px] w-full mx-auto px-4 py-5 space-y-4">
+        {/* Card 1: Verificação de Identidade */}
         <form
           onSubmit={salvarIdentidade}
           className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border border-[#f0f1f5] space-y-4"
@@ -547,6 +549,7 @@ export default function PainelPage() {
           )}
         </form>
 
+        {/* Card 2: Seu Plano Atual */}
         <section className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border border-[#f0f1f5] space-y-3.5">
           <div className="flex items-center gap-2">
             <span className="text-[18px] leading-none" aria-hidden="true">
@@ -588,6 +591,7 @@ export default function PainelPage() {
           </a>
         </section>
 
+        {/* Card 3: Publicar Novo Anúncio */}
         <form
           onSubmit={publicarAnuncio}
           className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border border-[#f0f1f5] space-y-4"
@@ -726,6 +730,7 @@ export default function PainelPage() {
           )}
         </form>
 
+        {/* Card 4: Os Meus Anúncios */}
         <section className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border border-[#f0f1f5] space-y-3.5">
           <h2 className="text-[18px] font-bold text-[#111827] leading-[1.25]">
             Os Meus Anúncios ({anuncios.length})
@@ -813,6 +818,7 @@ export default function PainelPage() {
           )}
         </section>
 
+        {/* Seção de Planos + CPF + Pix / Cartão */}
         <section id="planos-section" className="space-y-4 pt-2">
           <div className="text-center space-y-2 px-1">
             <span className="inline-block rounded-full bg-white border border-[#f1f3f7] px-3.5 py-1 text-[12px] font-medium text-[#6d28d9] shadow-2xs">
@@ -841,6 +847,7 @@ export default function PainelPage() {
             />
           </div>
 
+          {/* Grátis Limitado */}
           <div className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border border-[#f0f1f5] space-y-3.5">
             <div className="flex items-center justify-between">
               <h3 className="text-[18px] font-bold text-[#111827]">
@@ -866,6 +873,7 @@ export default function PainelPage() {
             </div>
           </div>
 
+          {/* Recomendado */}
           <div className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border-2 border-[#7c3aed] space-y-3.5">
             <div className="flex items-center justify-between">
               <h3 className="text-[18px] font-bold text-[#111827]">
@@ -908,6 +916,7 @@ export default function PainelPage() {
             </div>
           </div>
 
+          {/* Premium */}
           <div className="rounded-[28px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border-2 border-[#f59e0b] space-y-3.5">
             <div className="flex items-center justify-between">
               <h3 className="text-[18px] font-bold text-[#111827]">
@@ -995,6 +1004,7 @@ export default function PainelPage() {
         </section>
       </main>
 
+      {/* Rodapé escuro idêntico às capturas */}
       <footer className="mt-8 bg-[#0b0f19] text-white py-7 px-4 text-center space-y-1.5">
         <p className="text-[15px] font-bold text-white">
           🌸 Direto com o Dono Sumaré
