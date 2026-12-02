@@ -24,7 +24,7 @@ export const ESTILO_CONTAINER_ORQUIDEA = {
 };
 
 export const ESTILO_CARTAO_ORQUIDEA = {
-  backgroundColor: 'rgba(255, 255, 255, 0.96)',
+  backgroundColor: 'rgba(255, 255, 255, 0.94)',
   borderRadius: '28px',
   border: '1px solid #eceef2',
   boxShadow: '0 10px 30px rgba(15, 23, 42, 0.06)',
@@ -40,7 +40,7 @@ export function CabecalhoOrquidea({ direita }) {
   return (
     <header
       style={{
-        backgroundColor: 'rgba(255, 255, 255, 0.96)',
+        backgroundColor: 'rgba(255, 255, 255, 0.95)',
         borderBottom: '1px solid #e5e7eb',
         padding: '14px 0',
         position: 'relative',
