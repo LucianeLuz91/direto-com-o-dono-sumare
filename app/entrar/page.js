@@ -6,7 +6,9 @@ import Link from 'next/link';
 import { createClient } from '@supabase/supabase-js';
 import {
   CabecalhoOrquidea,
-  FundoOrquideas,
+  ESTILO_CARTAO_ORQUIDEA,
+  ESTILO_CONTAINER_ORQUIDEA,
+  ESTILO_FUNDO_ORQUIDEAS,
   RodapeOrquidea,
 } from '../componentes/VisualOrquidea';
 
@@ -111,41 +113,28 @@ export default function Entrar() {
 
   const inputStyle = {
     width: '100%',
-    padding: '11px 14px',
-    borderRadius: '12px',
-    border: '1px solid #cbd5e1',
+    padding: '12px 16px',
+    borderRadius: '14px',
+    border: '1px solid #d1d5db',
     fontSize: '14px',
     boxSizing: 'border-box',
     backgroundColor: '#ffffff',
-    color: '#0f172a',
+    color: '#111827',
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        backgroundColor: '#faf8f6',
-        color: '#1e293b',
-        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-        position: 'relative',
-        overflowX: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      <FundoOrquideas />
-
+    <div style={ESTILO_FUNDO_ORQUIDEAS}>
       <CabecalhoOrquidea
         direita={
           <Link
             href="/"
             style={{
               textDecoration: 'none',
-              color: '#065f46',
-              fontWeight: '700',
+              color: '#059669',
+              fontWeight: 600,
               fontSize: '13px',
               padding: '8px 14px',
-              borderRadius: '10px',
+              borderRadius: '12px',
               backgroundColor: '#ecfdf5',
               whiteSpace: 'nowrap',
             }}
@@ -157,33 +146,23 @@ export default function Entrar() {
 
       <main
         style={{
-          position: 'relative',
-          zIndex: 10,
+          ...ESTILO_CONTAINER_ORQUIDEA,
           flex: 1,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '36px 20px',
+          paddingTop: '28px',
+          paddingBottom: '28px',
         }}
       >
-        <div
-          style={{
-            width: '100%',
-            maxWidth: '450px',
-            backgroundColor: 'rgba(255, 255, 255, 0.96)',
-            border: '1px solid rgba(147, 51, 234, 0.16)',
-            borderRadius: '22px',
-            padding: '28px',
-            boxShadow: '0 16px 36px rgba(15, 23, 42, 0.08)',
-          }}
-        >
+        <div style={{ ...ESTILO_CARTAO_ORQUIDEA, width: '100%', padding: '26px' }}>
           <div style={{ marginBottom: '20px' }}>
             <span
               style={{
                 display: 'inline-block',
                 fontSize: '12px',
-                fontWeight: '700',
-                color: '#7e22ce',
+                fontWeight: 600,
+                color: '#7c3aed',
                 backgroundColor: '#f3e8ff',
                 padding: '4px 12px',
                 borderRadius: '999px',
@@ -192,10 +171,10 @@ export default function Entrar() {
             >
               🌸 Sumaré • Direto com o Dono
             </span>
-            <h1 style={{ fontSize: '26px', fontWeight: '900', color: '#0f172a', margin: '0 0 6px' }}>
+            <h1 style={{ fontSize: '24px', fontWeight: 700, color: '#111827', margin: '0 0 6px', lineHeight: 1.2 }}>
               {modoCadastro ? 'Criar conta gratuita' : 'Entrar no painel'}
             </h1>
-            <p style={{ fontSize: '14px', color: '#475569', margin: 0, lineHeight: 1.5 }}>
+            <p style={{ fontSize: '14px', color: '#4b5563', margin: 0, lineHeight: 1.5 }}>
               {modoCadastro
                 ? 'Cadastre-se para anunciar direto com o dono em Sumaré e escolher seu plano.'
                 : 'Acesse sua conta para gerenciar seus anúncios, verificação e planos.'}
@@ -206,7 +185,7 @@ export default function Entrar() {
             {modoCadastro && (
               <>
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '5px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#1f2937', marginBottom: '6px' }}>
                     Nome completo
                   </label>
                   <input
@@ -220,7 +199,7 @@ export default function Entrar() {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '5px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#1f2937', marginBottom: '6px' }}>
                     WhatsApp
                   </label>
                   <input
@@ -234,7 +213,7 @@ export default function Entrar() {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '5px' }}>
+                  <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#1f2937', marginBottom: '6px' }}>
                     CPF
                   </label>
                   <input
@@ -250,7 +229,7 @@ export default function Entrar() {
             )}
 
             <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '5px' }}>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#1f2937', marginBottom: '6px' }}>
                 E-mail
               </label>
               <input
@@ -264,7 +243,7 @@ export default function Entrar() {
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', marginBottom: '5px' }}>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#1f2937', marginBottom: '6px' }}>
                 Senha
               </label>
               <input
@@ -286,7 +265,7 @@ export default function Entrar() {
                   borderRadius: '12px',
                   backgroundColor: '#f3e8ff',
                   color: '#4c1d95',
-                  fontWeight: '600',
+                  fontWeight: 600,
                 }}
               >
                 {mensagem}
@@ -298,16 +277,15 @@ export default function Entrar() {
               disabled={carregando}
               style={{
                 width: '100%',
-                background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+                backgroundColor: '#059669',
                 color: '#ffffff',
                 border: 'none',
-                borderRadius: '12px',
-                padding: '12px 16px',
-                fontSize: '15px',
-                fontWeight: '800',
+                borderRadius: '14px',
+                padding: '13px 16px',
+                fontSize: '14px',
+                fontWeight: 600,
                 cursor: 'pointer',
                 opacity: carregando ? 0.65 : 1,
-                boxShadow: '0 6px 16px rgba(5, 150, 105, 0.25)',
               }}
             >
               {carregando ? 'Aguarde...' : modoCadastro ? 'Cadastrar' : 'Entrar'}
@@ -318,7 +296,7 @@ export default function Entrar() {
             style={{
               marginTop: '20px',
               paddingTop: '16px',
-              borderTop: '1px solid #e2e8f0',
+              borderTop: '1px solid #e5e7eb',
               textAlign: 'center',
             }}
           >
@@ -331,8 +309,8 @@ export default function Entrar() {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#7e22ce',
-                fontWeight: '700',
+                color: '#7c3aed',
+                fontWeight: 600,
                 fontSize: '13px',
                 cursor: 'pointer',
                 textDecoration: 'underline',
