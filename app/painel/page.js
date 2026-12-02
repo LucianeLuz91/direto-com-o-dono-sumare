@@ -3,6 +3,13 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@supabase/supabase-js';
+import {
+  CabecalhoOrquidea,
+  ESTILO_CARTAO_ORQUIDEA,
+  ESTILO_CONTAINER_ORQUIDEA,
+  ESTILO_FUNDO_ORQUIDEAS,
+  RodapeOrquidea,
+} from '../componentes/VisualOrquidea';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -24,33 +31,6 @@ const CIDADES_DISPONIVEIS = [
   'Americana',
   'Outras cidades da região',
 ];
-
-const ESTILO_PAGINA = {
-  minHeight: '100vh',
-  display: 'flex',
-  flexDirection: 'column',
-  color: '#111827',
-  backgroundColor: '#f7f8fa',
-  backgroundImage:
-    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560' viewBox='0 0 560 560'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M65 555 C90 410, 150 295, 215 175' stroke='%23c4b5fd' stroke-opacity='0.26' stroke-width='2'/%3E%3Cpath d='M130 355 C76 332, 70 272, 118 252 C150 276, 148 320, 130 355 Z' fill='%23f5d0fe' fill-opacity='0.24' stroke='%23d8b4fe' stroke-opacity='0.35' stroke-width='1.5'/%3E%3Cpath d='M155 305 C188 255, 245 258, 256 305 C228 335, 182 328, 155 305 Z' fill='%23e9d5ff' fill-opacity='0.22' stroke='%23c084fc' stroke-opacity='0.32' stroke-width='1.5'/%3E%3Cpath d='M195 220 C158 175, 178 122, 226 128 C252 162, 232 204, 195 220 Z' fill='%23fce7f3' fill-opacity='0.28' stroke='%23f472b6' stroke-opacity='0.32' stroke-width='1.5'/%3E%3Cpath d='M215 175 C262 140, 316 165, 304 214 C270 236, 232 214, 215 175 Z' fill='%23f5d0fe' fill-opacity='0.22' stroke='%23e879f9' stroke-opacity='0.3' stroke-width='1.5'/%3E%3Cpath d='M465 555 C440 420, 400 335, 355 250' stroke='%23c4b5fd' stroke-opacity='0.24' stroke-width='2'/%3E%3Cpath d='M410 365 C462 345, 480 290, 438 265 C402 282, 394 328, 410 365 Z' fill='%23ddd6fe' fill-opacity='0.2' stroke='%23c084fc' stroke-opacity='0.28' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E\")",
-};
-
-const ESTILO_CONTAINER = {
-  maxWidth: '430px',
-  width: '100%',
-  margin: '0 auto',
-  padding: '0 16px',
-  boxSizing: 'border-box',
-};
-
-const ESTILO_CARTAO = {
-  backgroundColor: 'rgba(255, 255, 255, 0.96)',
-  borderRadius: '28px',
-  border: '1px solid #eceef2',
-  boxShadow: '0 10px 30px rgba(15, 23, 42, 0.06)',
-  padding: '24px',
-  boxSizing: 'border-box',
-};
 
 const ESTILO_LABEL = {
   display: 'block',
@@ -601,13 +581,13 @@ export default function PainelPage() {
     return (
       <div
         style={{
-          ...ESTILO_PAGINA,
+          ...ESTILO_FUNDO_ORQUIDEAS,
           alignItems: 'center',
           justifyContent: 'center',
           padding: '24px',
         }}
       >
-        <div style={{ ...ESTILO_CARTAO, padding: '18px 24px', fontSize: '14px', fontWeight: 500 }}>
+        <div style={{ ...ESTILO_CARTAO_ORQUIDEA, padding: '18px 24px', fontSize: '14px', fontWeight: 500 }}>
           Carregando painel...
         </div>
       </div>
@@ -618,13 +598,13 @@ export default function PainelPage() {
     return (
       <div
         style={{
-          ...ESTILO_PAGINA,
+          ...ESTILO_FUNDO_ORQUIDEAS,
           alignItems: 'center',
           justifyContent: 'center',
           padding: '24px',
         }}
       >
-        <div style={{ ...ESTILO_CARTAO, maxWidth: '400px', width: '100%', textAlign: 'center' }}>
+        <div style={{ ...ESTILO_CARTAO_ORQUIDEA, maxWidth: '400px', width: '100%', textAlign: 'center' }}>
           <p style={{ fontSize: '16px', fontWeight: 700, marginTop: 0, marginBottom: '16px' }}>
             Você precisa estar logado para acessar o painel.
           </p>
@@ -637,54 +617,21 @@ export default function PainelPage() {
   }
 
   return (
-    <div style={ESTILO_PAGINA}>
-      <header
-        style={{
-          backgroundColor: 'rgba(255, 255, 255, 0.96)',
-          borderBottom: '1px solid #e5e7eb',
-          padding: '16px 0',
-        }}
-      >
-        <div style={{ ...ESTILO_CONTAINER, display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div
-              style={{
-                width: '44px',
-                height: '44px',
-                borderRadius: '14px',
-                background: 'linear-gradient(135deg, #10b981 0%, #14b8a6 50%, #7c3aed 100%)',
-                color: '#ffffff',
-                fontWeight: 700,
-                fontSize: '15px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              DD
-            </div>
-            <div>
-              <h1 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#111827', lineHeight: 1.3 }}>
-                Direto com o Dono
-              </h1>
-              <p style={{ margin: 0, fontSize: '13px', fontWeight: 500, color: '#7c3aed', lineHeight: 1.3 }}>
-                Sumaré • Região e São Paulo
-              </p>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+    <div style={ESTILO_FUNDO_ORQUIDEAS}>
+      <CabecalhoOrquidea
+        direita={
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Link
               href="/"
               style={{
                 borderRadius: '12px',
                 backgroundColor: '#ecfdf5',
                 color: '#059669',
-                padding: '8px 14px',
-                fontSize: '13px',
+                padding: '8px 12px',
+                fontSize: '12px',
                 fontWeight: 600,
                 textDecoration: 'none',
+                whiteSpace: 'nowrap',
               }}
             >
               ← Vitrine
@@ -696,22 +643,23 @@ export default function PainelPage() {
                 borderRadius: '12px',
                 backgroundColor: '#fff1f2',
                 color: '#e11d48',
-                padding: '8px 14px',
-                fontSize: '13px',
+                padding: '8px 12px',
+                fontSize: '12px',
                 fontWeight: 600,
                 border: 'none',
                 cursor: 'pointer',
+                whiteSpace: 'nowrap',
               }}
             >
-              Terminar sessão
+              Sair
             </button>
           </div>
-        </div>
-      </header>
+        }
+      />
 
       <main
         style={{
-          ...ESTILO_CONTAINER,
+          ...ESTILO_CONTAINER_ORQUIDEA,
           flex: 1,
           paddingTop: '20px',
           paddingBottom: '20px',
@@ -720,7 +668,7 @@ export default function PainelPage() {
           gap: '16px',
         }}
       >
-        <form onSubmit={salvarIdentidade} style={{ ...ESTILO_CARTAO, display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <form onSubmit={salvarIdentidade} style={{ ...ESTILO_CARTAO_ORQUIDEA, display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
               <span style={{ fontSize: '20px', lineHeight: 1.2 }} aria-hidden="true">
@@ -981,7 +929,7 @@ export default function PainelPage() {
           )}
         </form>
 
-        <section style={{ ...ESTILO_CARTAO, display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <section style={{ ...ESTILO_CARTAO_ORQUIDEA, display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '18px', lineHeight: 1 }} aria-hidden="true">
               💎
@@ -1031,7 +979,7 @@ export default function PainelPage() {
           </a>
         </section>
 
-        <form onSubmit={publicarAnuncio} style={{ ...ESTILO_CARTAO, display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <form onSubmit={publicarAnuncio} style={{ ...ESTILO_CARTAO_ORQUIDEA, display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <h2 style={{ margin: 0, fontSize: '19px', fontWeight: 700, color: '#111827', lineHeight: 1.25 }}>
             Publicar Novo Anúncio
           </h2>
@@ -1226,7 +1174,7 @@ export default function PainelPage() {
           )}
         </form>
 
-        <section style={{ ...ESTILO_CARTAO, display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <section style={{ ...ESTILO_CARTAO_ORQUIDEA, display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#111827', lineHeight: 1.25 }}>
             Os Meus Anúncios ({anuncios.length})
           </h2>
@@ -1413,7 +1361,7 @@ export default function PainelPage() {
             </p>
           </div>
 
-          <div style={{ ...ESTILO_CARTAO, display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div style={{ ...ESTILO_CARTAO_ORQUIDEA, display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ fontSize: '18px', lineHeight: 1 }} aria-hidden="true">
                 ⚡
@@ -1447,7 +1395,7 @@ export default function PainelPage() {
             </div>
           </div>
 
-          <div style={{ ...ESTILO_CARTAO, display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div style={{ ...ESTILO_CARTAO_ORQUIDEA, display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#111827' }}>
                 Grátis Limitado
@@ -1479,7 +1427,7 @@ export default function PainelPage() {
             </div>
           </div>
 
-          <div style={{ ...ESTILO_CARTAO, border: '2px solid #7c3aed', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div style={{ ...ESTILO_CARTAO_ORQUIDEA, border: '2px solid #7c3aed', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#111827' }}>
                 Recomendado
@@ -1531,7 +1479,7 @@ export default function PainelPage() {
             </div>
           </div>
 
-          <div style={{ ...ESTILO_CARTAO, border: '2px solid #f59e0b', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div style={{ ...ESTILO_CARTAO_ORQUIDEA, border: '2px solid #f59e0b', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#111827' }}>
                 Premium Acessível
@@ -1600,7 +1548,7 @@ export default function PainelPage() {
           )}
 
           {dadosPix && (
-            <div style={{ ...ESTILO_CARTAO, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ ...ESTILO_CARTAO_ORQUIDEA, display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <p style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#111827' }}>
                 Pix gerado para liberar os 30 dias
               </p>
@@ -1651,30 +1599,7 @@ export default function PainelPage() {
         </section>
       </main>
 
-      <footer
-        style={{
-          marginTop: '32px',
-          backgroundColor: '#0b0f19',
-          color: '#ffffff',
-          padding: '28px 16px',
-          textAlign: 'center',
-        }}
-      >
-        <p style={{ margin: '0 0 6px', fontSize: '15px', fontWeight: 700, color: '#ffffff' }}>
-          🌸 Direto com o Dono
-        </p>
-        <p
-          style={{
-            margin: '0 auto',
-            fontSize: '12px',
-            color: '#9ca3af',
-            maxWidth: '320px',
-            lineHeight: 1.5,
-          }}
-        >
-          Plataforma de classificados diretos em Sumaré, região e São Paulo capital. Negocie sempre diretamente com o proprietário.
-        </p>
-      </footer>
+      <RodapeOrquidea />
     </div>
   );
 }
