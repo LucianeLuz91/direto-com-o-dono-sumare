@@ -44,7 +44,7 @@ const ESTILO_CONTAINER = {
 };
 
 const ESTILO_CARTAO = {
-  backgroundColor: '#ffffff',
+  backgroundColor: 'rgba(255, 255, 255, 0.96)',
   borderRadius: '28px',
   border: '1px solid #eceef2',
   boxShadow: '0 10px 30px rgba(15, 23, 42, 0.06)',
@@ -166,7 +166,6 @@ export default function PainelPage() {
   const [anuncios, setAnuncios] = useState([]);
   const [carregando, setCarregando] = useState(true);
 
-  // Identificação e verificação
   const [nomePerfil, setNomePerfil] = useState('');
   const [whatsappPerfil, setWhatsappPerfil] = useState('');
   const [cpfIdentidade, setCpfIdentidade] = useState('');
@@ -179,7 +178,6 @@ export default function PainelPage() {
   const [salvandoIdentidade, setSalvandoIdentidade] = useState(false);
   const [msgIdentidade, setMsgIdentidade] = useState('');
 
-  // Publicar novo anúncio
   const [titulo, setTitulo] = useState('');
   const [categoria, setCategoria] = useState('Imóveis');
   const [cidade, setCidade] = useState('Sumaré');
@@ -193,10 +191,8 @@ export default function PainelPage() {
   const [salvandoAnuncio, setSalvandoAnuncio] = useState(false);
   const [msgAnuncio, setMsgAnuncio] = useState('');
 
-  // Concluir negócio
   const [anuncioConcluindo, setAnuncioConcluindo] = useState(null);
 
-  // Configuração e pagamento Pix / Cartão
   const [planoSelecionado, setPlanoSelecionado] = useState(null);
   const [cpfPagamento, setCpfPagamento] = useState('');
   const [chavePixReferencia, setChavePixReferencia] = useState('');
@@ -673,7 +669,7 @@ export default function PainelPage() {
                 Direto com o Dono
               </h1>
               <p style={{ margin: 0, fontSize: '13px', fontWeight: 500, color: '#7c3aed', lineHeight: 1.3 }}>
-                Sumaré • Cidade das Orquídeas
+                Sumaré • Região e São Paulo
               </p>
             </div>
           </div>
@@ -724,7 +720,6 @@ export default function PainelPage() {
           gap: '16px',
         }}
       >
-        {/* Identificação e Verificação */}
         <form onSubmit={salvarIdentidade} style={{ ...ESTILO_CARTAO, display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
@@ -795,7 +790,6 @@ export default function PainelPage() {
             />
           </div>
 
-          {/* Foto do documento */}
           <div
             style={{
               borderRadius: '18px',
@@ -879,7 +873,6 @@ export default function PainelPage() {
             )}
           </div>
 
-          {/* Selfie com documento */}
           <div
             style={{
               borderRadius: '18px',
@@ -988,7 +981,6 @@ export default function PainelPage() {
           )}
         </form>
 
-        {/* Seu Plano Atual */}
         <section style={{ ...ESTILO_CARTAO, display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '18px', lineHeight: 1 }} aria-hidden="true">
@@ -1039,7 +1031,6 @@ export default function PainelPage() {
           </a>
         </section>
 
-        {/* Publicar Novo Anúncio */}
         <form onSubmit={publicarAnuncio} style={{ ...ESTILO_CARTAO, display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <h2 style={{ margin: 0, fontSize: '19px', fontWeight: 700, color: '#111827', lineHeight: 1.25 }}>
             Publicar Novo Anúncio
@@ -1121,7 +1112,6 @@ export default function PainelPage() {
             />
           </div>
 
-          {/* Foto do imóvel ou veículo */}
           <div
             style={{
               borderRadius: '18px',
@@ -1236,7 +1226,6 @@ export default function PainelPage() {
           )}
         </form>
 
-        {/* Os Meus Anúncios */}
         <section style={{ ...ESTILO_CARTAO, display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#111827', lineHeight: 1.25 }}>
             Os Meus Anúncios ({anuncios.length})
@@ -1397,7 +1386,6 @@ export default function PainelPage() {
           )}
         </section>
 
-        {/* Planos e Configuração de Pix + CPF */}
         <section id="planos-section" style={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
           <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '8px', padding: '0 4px' }}>
             <div>
@@ -1425,7 +1413,6 @@ export default function PainelPage() {
             </p>
           </div>
 
-          {/* Configuração de CPF e Pix */}
           <div style={{ ...ESTILO_CARTAO, display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ fontSize: '18px', lineHeight: 1 }} aria-hidden="true">
@@ -1460,7 +1447,6 @@ export default function PainelPage() {
             </div>
           </div>
 
-          {/* Plano Grátis Limitado */}
           <div style={{ ...ESTILO_CARTAO, display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#111827' }}>
@@ -1493,7 +1479,6 @@ export default function PainelPage() {
             </div>
           </div>
 
-          {/* Plano Recomendado */}
           <div style={{ ...ESTILO_CARTAO, border: '2px solid #7c3aed', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#111827' }}>
@@ -1546,7 +1531,6 @@ export default function PainelPage() {
             </div>
           </div>
 
-          {/* Plano Premium Acessível */}
           <div style={{ ...ESTILO_CARTAO, border: '2px solid #f59e0b', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#111827' }}>
@@ -1677,18 +1661,18 @@ export default function PainelPage() {
         }}
       >
         <p style={{ margin: '0 0 6px', fontSize: '15px', fontWeight: 700, color: '#ffffff' }}>
-          🌸 Direto com o Dono Sumaré
+          🌸 Direto com o Dono
         </p>
         <p
           style={{
             margin: '0 auto',
             fontSize: '12px',
             color: '#9ca3af',
-            maxWidth: '300px',
+            maxWidth: '320px',
             lineHeight: 1.5,
           }}
         >
-          Plataforma de classificados locais em Sumaré/SP — Cidade das Orquídeas. Negocie sempre diretamente com o proprietário.
+          Plataforma de classificados diretos em Sumaré, região e São Paulo capital. Negocie sempre diretamente com o proprietário.
         </p>
       </footer>
     </div>
